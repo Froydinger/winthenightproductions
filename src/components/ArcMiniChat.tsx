@@ -3,7 +3,7 @@ import { ArrowUp, X, Maximize2, Minimize2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Link, useLocation } from 'react-router-dom';
 import InquiryForm from '@/components/InquiryForm';
-import { inquiryIntent, type InquiryKind } from '@/lib/inquiry';
+import { guestBookingIntent, inquiryIntent, type InquiryKind } from '@/lib/inquiry';
 import wtnLogo from '@/assets/win-the-night-logo.png';
 import '../styles/arc-chat.css';
 
@@ -121,6 +121,10 @@ const ArcMiniChat = () => {
     const nextMessages: Message[] = [...messages, { role: 'user', content: input.trim() }];
     setMessages(nextMessages);
     setInput('');
+    if (guestBookingIntent(input)) {
+      setMessages([...nextMessages, { role: 'assistant', content: 'Start by [booking a free discovery call with Josh](/guest#discovery-call). It’s a chance to talk about your lived experience or mental health work and see if there’s a fit, not a confirmed episode.' }]);
+      return;
+    }
     void send(nextMessages);
   };
 
@@ -164,6 +168,7 @@ const ArcMiniChat = () => {
         {error && <div className="arc-status" role="alert">{error}<button onClick={() => void send(messages)}>Retry</button></div>}
       </div>
       <div className="arc-inquiry-actions" aria-label="Send an inquiry">
+        <a href="/guest#discovery-call" className="inline-flex min-h-9 items-center rounded border border-white/20 px-3 text-xs font-semibold text-white hover:bg-white/10">Book a guest discovery call</a>
         <button type="button" onClick={() => setInquiry('contact')}>Contact the team</button>
         <button type="button" onClick={() => setInquiry('sponsorship')}>Sponsor the show</button>
       </div>

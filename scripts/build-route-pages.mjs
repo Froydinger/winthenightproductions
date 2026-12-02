@@ -5,11 +5,11 @@ const shell = await readFile('dist/index.html', 'utf8');
 const routes = {
   guest: {
     title: 'Be a Podcast Guest | Win The Night',
-    description: 'Share your story on an independent Chicago-area interview podcast about life, creativity, and mental health. Book a free discovery call with Josh Lopez.',
+    description: 'Share lived experience or mental health work on an independent Chicago-area podcast. Book a free discovery call with Josh Lopez to see if there’s a fit.',
   },
   contact: {
-    title: 'Sponsor an Independent Podcast | Win The Night',
-    description: 'Send a sponsorship inquiry to Win The Night, an independent Chicago-area interview podcast. Sponsorship is separate from guest booking.',
+    title: 'Contact and Sponsorship | Win The Night',
+    description: 'Contact or sponsor Win The Night. To be a guest, use the separate discovery call calendar to book a free chat with Josh.',
   },
 };
 

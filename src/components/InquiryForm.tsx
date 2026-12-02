@@ -10,7 +10,7 @@ const fieldClass = "w-full rounded border border-white/20 bg-black px-4 py-3 tex
 const nextClass = "wtn-inquiry-next inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded bg-[#00d9ff] px-4 text-sm font-bold text-black hover:opacity-90 disabled:opacity-60";
 const backClass = "wtn-inquiry-back inline-flex min-h-11 items-center gap-2 rounded border border-white/20 px-3 text-sm text-white hover:bg-white/10";
 const topicLabels: Record<(typeof contactTopics)[number], string> = {
-  "General Inquiry": "General inquiry", "Be a Guest": "Being a guest", "Feedback": "Feedback or suggestions", "Support": "Support or sponsorship",
+  "General Inquiry": "General inquiry", "Be a Guest": "Help booking a guest call", "Feedback": "Feedback or suggestions", "Support": "Support or sponsorship",
 };
 
 export default function InquiryForm({ kind, onExit, exitLabel = "Back to chat" }: Props) {
@@ -79,10 +79,10 @@ export default function InquiryForm({ kind, onExit, exitLabel = "Back to chat" }
       {fields.map(key => <div key={key}><dt className="font-semibold text-white">{fieldLabel(key)}</dt><dd className="whitespace-pre-wrap text-white/75">{key === "subject" ? topicLabels[values[key] as keyof typeof topicLabels] : values[key].trim()}</dd></div>)}
     </dl> : field && (() => {
       const props = { id: uid + "-answer", name: field, value: values[field], required: true, "aria-invalid": !!error, "aria-describedby": error ? uid + "-error" : field === "message" && sponsorship ? uid + "-help" : undefined };
-      if (field === "subject") return <select key={field} {...props} className={fieldClass} onChange={e => setField(e.target.value)}>
+      if (field === "subject") return <div className="space-y-2"><p className="text-sm text-white/75">Want to be a guest? <a href="/guest#discovery-call" className="text-[#00d9ff] underline underline-offset-4">Book a free discovery call with Josh</a>. Use this form if you need help booking.</p><select key={field} {...props} className={fieldClass} onChange={e => setField(e.target.value)}>
         <option value="">Choose a topic</option>
         {contactTopics.map(topic => <option value={topic} key={topic}>{topicLabels[topic]}</option>)}
-      </select>;
+      </select></div>;
       if (field === "message") return <div key={field} className="space-y-2">
         {sponsorship && <p id={uid + "-help"} className="text-sm leading-relaxed text-white/75">Tell us how your organization connects with the show and what kind of partnership you have in mind.</p>}
         <textarea {...props} rows={4} maxLength={fieldMax[field]} className={fieldClass} onChange={e => setField(e.target.value)} />

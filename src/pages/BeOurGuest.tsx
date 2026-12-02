@@ -3,14 +3,20 @@ import Footer from "@/components/Footer";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import { Rule, CyanRule } from "@/components/magazine/SectionDivider";
 import ScrollReveal from "@/components/ScrollReveal";
+import { useEffect } from "react";
 import { Mic, Heart, Video, Shield, CheckCircle2, Sparkles, Calendar } from "lucide-react";
 
+const appointmentUrl = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2Z-ou-TJr-Kny8cwag3GTnqSZhS_3QyTR-sa59Sq7lCWBG40sbOS345Mw7gHqOZNWm7XJ6nA_O";
+
 const BeOurGuest = () => {
+  useEffect(() => {
+    if (window.location.hash === "#discovery-call") document.getElementById("discovery-call")?.scrollIntoView({ block: "start" });
+  }, []);
   const lookingFor = [
     "Mental health professionals and advocates",
-    "People with unique healing journeys",
-    "Authors, artists, and content creators",
-    "Anyone with a story that needs to be heard",
+    "People sharing lived experience with mental health, recovery, grief, or healing",
+    "Authors, artists, and creators whose work connects to that conversation",
+    "You don’t need professional credentials, a platform, or a project",
   ];
   const toExpect = [
     "Authentic, unscripted conversations",
@@ -41,8 +47,13 @@ const BeOurGuest = () => {
               BE OUR <span className="text-[#00d9ff]">GUEST</span>
             </h1>
             <p className="mx-auto max-w-2xl text-base leading-relaxed text-neutral-200 text-pretty">
-              Come tell your story on Win The Night. We have open, unscripted conversations about mental health, what people have lived through, and what they’re learning along the way.
+              Come tell your story on Win The Night. We have open, unscripted conversations about mental health, what people have lived through, and what they’re learning along the way. Creative work can be part of the conversation when it connects to your story. The show isn’t a place to pitch a release, product, or service.
             </p>
+            <a href="#discovery-call" onClick={() => requestAnimationFrame(() => document.getElementById("discovery-call")?.focus({ preventScroll: true }))} className="inline-flex min-h-11 items-center justify-center gap-2 rounded bg-[#00d9ff] px-5 text-sm font-bold text-black hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00d9ff]">
+              <Calendar aria-hidden="true" className="h-4 w-4" /> Book a free discovery call with Josh
+            </a>
+            <p className="text-sm text-white/75">A discovery call is a chance to see if there’s a fit, not a confirmed episode.</p>
+            <noscript><a href={appointmentUrl}>Open Josh’s booking calendar</a></noscript>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
@@ -104,25 +115,24 @@ const BeOurGuest = () => {
           <Rule />
 
           {/* Booking Embed */}
-          <section className="space-y-8 max-w-2xl mx-auto text-center">
+          <section id="discovery-call" tabIndex={-1} aria-labelledby="discovery-heading" className="scroll-mt-28 space-y-6 max-w-2xl mx-auto text-center">
             <div className="space-y-2">
               <div className="inline-flex w-10 h-10 rounded border border-[#1a1a1a] items-center justify-center text-[#00d9ff] mb-2 mx-auto">
                 <Calendar className="w-5 h-5" />
               </div>
-              <h2 className="font-bebas text-3xl sm:text-4xl tracking-wider text-white text-balance">Schedule your discovery call</h2>
+              <h2 id="discovery-heading" className="font-bebas text-3xl sm:text-4xl tracking-wider text-white text-balance">Schedule your discovery call</h2>
               <p className="mx-auto max-w-xl text-sm leading-relaxed text-neutral-200 text-pretty sm:text-base">
                 Book a time to meet Josh, talk about your story, and ask any questions about the show.
               </p>
               <p className="mx-auto max-w-2xl text-sm leading-relaxed text-neutral-200 text-pretty sm:text-base">
                 <strong className="text-white">There’s no fee to be a guest.</strong>{' '}
-                We’re happy to talk about your book, project, or whatever you’re working on when it fits the conversation.
-                We start with you: what you’ve lived through and how it’s shaped your mental health.
+                Tell Josh what you’ve lived through or learned in mental health work, and what you hope listeners can take away.
               </p>
             </div>
 
             <div className="rounded-[1.25rem] border border-[#00d9ff]/25 bg-[#071014]/85 p-2 shadow-[0_0_45px_rgba(0,217,255,0.12)] backdrop-blur-sm">
               <iframe
-                src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2Z-ou-TJr-Kny8cwag3GTnqSZhS_3QyTR-sa59Sq7lCWBG40sbOS345Mw7gHqOZNWm7XJ6nA_O?gv=true"
+                src={appointmentUrl + "?gv=true"}
                 width="100%"
                 height="700"
                 frameBorder="0"
@@ -132,7 +142,7 @@ const BeOurGuest = () => {
             </div>
             
             <p className="mx-auto max-w-xl text-sm leading-relaxed text-neutral-200 text-balance">
-              Select a time that works for you and we'll confirm your discovery call shortly.
+              Calendar not loading? <a href={appointmentUrl} className="text-[#00d9ff] underline underline-offset-4">Open Josh’s booking calendar directly</a>. If you’re still having trouble, <a href="/contact" className="text-[#00d9ff] underline underline-offset-4">contact the team for booking help</a>.
             </p>
           </section>
 

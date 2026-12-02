@@ -40,7 +40,7 @@ const Contact = () => {
               GET IN <span className="text-[#00d9ff]">TOUCH</span>
             </h1>
             <p className="text-sm text-white/70 max-w-md mx-auto leading-relaxed">
-              Have a question, story to share, or just want to say hi? We'd love to hear from you.
+              For guest bookings, start with Josh’s calendar. For everything else, choose a form below.
             </p>
           </div>
 
@@ -49,7 +49,15 @@ const Contact = () => {
               {kind === "sponsorship" ? "Want to sponsor Win The Night?" : kind === "contact" ? "Contact the team" : "What are you reaching out about?"}
             </h2>
             {!kind ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <a href="/guest#discovery-call" className="group flex items-start gap-3 rounded border border-[#00d9ff]/50 p-4 text-left hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00d9ff]">
+                  <Mic aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#00d9ff]" />
+                  <span className="flex-1 space-y-1">
+                    <span className="block text-sm font-semibold text-white">Book a guest discovery call</span>
+                    <span className="block text-sm leading-snug text-white/75">Pick a free time to talk with Josh.</span>
+                  </span>
+                  <ArrowRight aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-white/70 group-hover:text-[#00d9ff]" />
+                </a>
                 {choices.map(({ kind: option, label, description, icon: Icon }) => (
                   <button
                     key={option}
@@ -92,10 +100,7 @@ const Contact = () => {
               </div>
               <p className="text-sm text-white/70 leading-relaxed">
                 Interested in sharing your story on the podcast?{" "}
-                <a href="/guest" className="text-[#00d9ff] underline underline-offset-4 hover:opacity-85">
-                  Visit our guest page
-                </a>{" "}
-                for details.
+                <a href="/guest#discovery-call" className="text-[#00d9ff] underline underline-offset-4 hover:opacity-85">Book a free call with Josh</a>.
               </p>
             </div>
 

@@ -56,3 +56,10 @@ export function inquiryIntent(raw: string): InquiryKind | null {
     || /^(?:(?:can|could|would) you\s+)?(?:(?:help me|let me|i(?:’d|'d| would) like to|i want to)\s+)?(?:start|open|fill (?:out|in)|submit|send)\s+(?:(?:the|a|my)\s+)?contact\s+(?:form|inquiry|message)\b/i.test(text)) return "contact";
   return null;
 }
+
+
+// Answer clear first-person booking requests without asking a model to choose a route.
+export function guestBookingIntent(raw: string): boolean {
+  const text = raw.trim().replace(/^(?:hi|hey)[,!]?\s+/i, "").replace(/^please\s+/i, "");
+  return /^(?:how (?:can|do|would) (?:i|we)|(?:can|could) (?:i|we)|(?:i|we)(?: want to| would like to|['’]d like to))\s+(?:be(?:come)? (?:a |your )?(?:podcast )?guest|apply (?:to be (?:a |your )?guest|for a guest spot)|(?:book|schedule) (?:a |my |our )?(?:free )?(?:guest )?discovery call)(?:\s+(?:with Josh(?: Lopez)?|on (?:the podcast|Win The Night|the show)))?[?.!]*$/i.test(text);
+}

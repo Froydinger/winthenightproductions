@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { emptyInquiry, encodeInquiry, inquiryFields, inquiryIntent, postInquiry, sponsorshipTrap, validateInquiryField } from "../src/lib/inquiry.ts";
+import { emptyInquiry, encodeInquiry, inquiryFields, guestBookingIntent, inquiryIntent, postInquiry, sponsorshipTrap, validateInquiryField } from "../src/lib/inquiry.ts";
 
 const details = { ...emptyInquiry, name: " Jamie Example ", email: "jamie@example.com", organization: "Example Books", message: "Our stories about grief would be a fit for this show.", subject: "Feedback" };
 
@@ -45,4 +45,12 @@ test("posts the same URL-encoded payload and never treats registration HTML or a
   });
   await assert.rejects(postInquiry("sponsorship", details, "", async () => new Response("<body id=\"wtn-inquiry-registry\">", { status: 200 })), /couldn’t confirm/);
   await assert.rejects(postInquiry("sponsorship", details, "", async () => new Response("", { status: 503 })), /couldn’t confirm/);
+});
+
+test("guest booking route is distinct from contact, sponsors and episode questions", () => {
+  for (const query of ["How can I be a guest?", "I’d like to book a free discovery call with Josh.", "Can I apply for a guest spot?"]) {
+    assert.equal(guestBookingIntent(query), true, query);
+    assert.equal(inquiryIntent(query), null, query);
+  }
+  for (const query of ["I want to sponsor your show", "Who was your guest?", "I would like to message the team", "How do I be a guest on another podcast?"]) assert.equal(guestBookingIntent(query), false, query);
 });
