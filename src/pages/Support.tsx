@@ -3,8 +3,9 @@ import Footer from "@/components/Footer";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import { Rule, CyanRule } from "@/components/magazine/SectionDivider";
 import ScrollReveal from "@/components/ScrollReveal";
-import { Heart, Zap, Mic, Users, Coffee, ExternalLink } from "lucide-react";
+import { Heart, Zap, Mic, Users, Coffee, CreditCard, ExternalLink } from "lucide-react";
 
+const STRIPE_SUPPORT_URL = "https://donate.stripe.com/6oUeVc3KKaVU9VU6r0cs807";
 const BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/winthenight";
 
 const Support = () => {
@@ -34,27 +35,40 @@ const Support = () => {
             </p>
           </div>
 
-          {/* Buy me a coffee card */}
+          {/* Direct support and an optional alternative */}
           <ScrollReveal animation="scale-in">
-            <div className="bg-[#0d0d0d] border border-[#1a1a1a] p-8 sm:p-12 rounded text-center space-y-6">
-              <p className="text-sm text-[#555] max-w-md mx-auto leading-relaxed">
-                Support our independent media series directly through Buy Me a Coffee. It keeps operations lightweight, simple, and off-site.
-              </p>
-              
-              <a
-                href={BUY_ME_A_COFFEE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#00d9ff] hover:opacity-90 text-black font-bold uppercase tracking-wider text-xs px-8 py-4 rounded shadow-[0_0_16px_rgba(0,217,255,0.4)] transition-all mx-auto"
-              >
-                <Coffee className="w-4 h-4" />
-                Support on Buy Me a Coffee
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+            <div className="bg-[#0d0d0d] border border-[#1a1a1a] p-6 sm:p-12 rounded text-center space-y-6">
+              <div className="mx-auto max-w-md space-y-4">
+                <h2 className="font-bebas text-3xl tracking-wider text-white">Give directly</h2>
+                <p className="text-sm leading-relaxed text-[#aaa]">
+                  Choose a one-time amount to help keep Win The Night independent and free to watch and listen to.
+                </p>
+                <a
+                  href={STRIPE_SUPPORT_URL}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded bg-[#00d9ff] px-5 py-3 text-sm font-bold text-black shadow-[0_0_16px_rgba(0,217,255,0.4)] transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00d9ff] sm:w-auto"
+                >
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
+                  Donate with Stripe
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <p className="text-xs leading-relaxed text-[#aaa]">One payment, no subscription. Contributions are <strong className="text-white">not tax-deductible</strong>.</p>
+              </div>
 
-              <p className="text-[10px] text-[#3a3a3a] uppercase tracking-wider">
-                Contributions are handled externally by Buy Me a Coffee.
-              </p>
+              <div className="border-t border-[#222] pt-5">
+                <p className="mb-3 text-sm leading-relaxed text-[#aaa]">
+                  Prefer Buy Me a Coffee?
+                </p>
+                <a
+                  href={BUY_ME_A_COFFEE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded border border-[#424242] px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-[#00d9ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00d9ff]"
+                >
+                  <Coffee className="h-4 w-4" aria-hidden="true" />
+                  Support on Buy Me a Coffee
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
 
               <div className="max-w-xl mx-auto rounded border border-[#00d9ff]/20 bg-[#00d9ff]/5 px-5 py-4 text-left">
                 <p className="text-xs text-[#888] leading-relaxed">
