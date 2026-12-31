@@ -241,7 +241,7 @@ const Lander = () => {
             <div className="grid grid-cols-2 gap-4">
               {[
                 { title: "Watch", desc: "Full conversations on YouTube", href: "/watch" },
-                { title: "Listen", desc: "Podcast audio wherever you listen", href: "/listen" },
+                { title: "Podcast", desc: "Podcast audio wherever you listen", href: "/podcast" },
                 { title: "Read", desc: "Essays and reflections on the blog", href: "/blog" },
                 { title: "Share", desc: "Apply to tell your story as a guest", href: "/guest" },
               ].map(item => (
@@ -279,7 +279,7 @@ const Lander = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {[
                 { label: "Full Episodes", desc: "Long-form video chapters.", href: "/watch" },
-                { label: "Listen", desc: "Weekly podcast audio.", href: "/listen" },
+                { label: "Podcast", desc: "Weekly podcast audio.", href: "/podcast" },
                 { label: "Shorts", desc: "Quick key highlights.", href: "/watch" },
                 { label: "Blog & Essays", desc: "Reflections from the team.", href: "/blog" },
                 { label: "Be Our Guest", desc: "Share your own story.", href: "/guest" },

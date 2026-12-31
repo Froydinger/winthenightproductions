@@ -49,7 +49,7 @@ const Header = () => {
     { label: "Home", href: "/", icon: Home },
     { label: "Blog", href: "/blog", icon: BookOpen },
     { label: "Watch", href: "/watch", icon: PlayCircle },
-    { label: "Listen", href: "/listen", icon: Music },
+    { label: "Podcast", href: "/podcast", icon: Music },
     { label: "Community", href: "/updates", icon: Users },
     { label: "Be Our Guest", href: "/guest", icon: UserPlus },
     { label: "About", href: "/about", icon: Info },
@@ -117,8 +117,8 @@ const Header = () => {
           <a href="/watch" className="px-3 py-1.5 text-xs font-bold text-[#00d9ff] hover:text-[#7dd7ff] transition-colors duration-200 rounded-md hover:bg-[#00d9ff]/10 drop-shadow-[0_0_8px_rgba(0,217,255,0.6)] uppercase tracking-wider whitespace-nowrap">
             Watch
           </a>
-          <a href="/listen" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
-            Listen
+          <a href="/podcast" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
+            Podcast
           </a>
           <a href="/updates" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
             Community

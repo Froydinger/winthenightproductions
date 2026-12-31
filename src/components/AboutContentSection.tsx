@@ -75,7 +75,7 @@ const AboutContentSection = () => {
 
   const tiles: Tile[] = [
     { href: "/watch", icon: Play, title: "Full episodes", desc: "Long-form conversations." },
-    { href: "/listen", icon: Headphones, title: "Podcast", desc: "Same stories, on the go." },
+    { href: "/podcast", icon: Headphones, title: "Podcast", desc: "Same stories, on the go." },
     { href: "#shorts", icon: Smartphone, title: "Shorts", desc: "Quick clips, vertical." },
     { href: "/blog", icon: BookOpen, title: "Essays", desc: "Reflections from the team." },
     { href: "/guest", icon: Mic, title: "Be our guest", desc: "Share your story." },

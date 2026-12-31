@@ -53,8 +53,8 @@ const Footer = () => {
               </a>
             </li>
             <li>
-              <a href="/listen" className="text-xs font-semibold uppercase tracking-wider text-[#555] hover:text-white transition-colors duration-200">
-                Listen
+              <a href="/podcast" className="text-xs font-semibold uppercase tracking-wider text-[#555] hover:text-white transition-colors duration-200">
+                Podcast
               </a>
             </li>
             <li>
