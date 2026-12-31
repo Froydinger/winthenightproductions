@@ -43,7 +43,7 @@ for (const [name, route] of Object.entries(routes)) {
       })}</script>`;
     });
   if (name === "podcast") {
-    html = html.replace("</main>", '<section><h2>Listen to Win The Night™ Podcast</h2><p>Find the official show on <a href="https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w">Spotify</a>, <a href="https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293">Apple Podcasts</a>, <a href="https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf">YouTube Music</a>, or follow the <a href="https://www.spreaker.com/show/7775527/episodes/feed">Spreaker audio RSS feed</a>.</p></section></main>');
+    html = html.replace("</main>", '<section><h2>Listen to Win The Night™ Podcast</h2><p>Find the official show on <a href="https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w">Spotify</a>, <a href="https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293">Apple Podcasts</a>, <a href="https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf">YouTube Music</a>, or follow the <a href="https://www.spreaker.com/show/7775527/episodes/feed">Spreaker audio RSS feed</a>. <a href="https://winthenight.blog">Support &amp; watch ad-free on Substack</a>.</p></section></main>');
   }
   if (!html.includes(`rel="canonical" href="${url}"`)) throw new Error(`Route metadata failed to render ${name}`);
   await writeFile(`dist/_route/${name}.html`, html);

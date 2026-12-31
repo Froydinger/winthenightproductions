@@ -1,5 +1,5 @@
 {
-  "version": "27a16248fd2c3c9e0dc1787fa72e20315945d1fd2f86b4d8cff6c3beb014bca2",
+  "version": "5c0e91ab20ecbab6214e7054239af55863a178f35615863ed8689af655a7d764",
   "pages": [
     {
       "path": "/",
@@ -505,6 +505,8 @@
         "pod-platform-short",
         "true",
         "RSS feed · Follow in any podcast app",
+        "https://winthenight.blog",
+        "Support &amp; Watch Ad-free on Substack",
         "The Audio Feed",
         "Latest Conversations",
         "episodes ·",
@@ -589,6 +591,8 @@
         "pod-platform-short",
         "true",
         "RSS feed · Follow in any podcast app",
+        "https://winthenight.blog",
+        "Support &amp; Watch Ad-free on Substack",
         "The Audio Feed",
         "Latest Conversations",
         "episodes ·",

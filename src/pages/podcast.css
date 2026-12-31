@@ -16,3 +16,7 @@
   .pod-platform b{font-size:11px;white-space:nowrap}
 }
 @media(max-width:370px){.pod-platforms{gap:5px}.pod-platform,.wtn-podcast-A .pod-platform{padding:8px 4px;gap:4px}.pod-platform>svg:first-child{width:20px;height:20px}.pod-platform b{font-size:10px}}
+
+.pod-substack{display:flex;width:fit-content;max-width:100%;align-items:center;gap:6px;color:#b6dbe8;border-bottom:1px solid #557685;margin-top:12px;padding-bottom:2px;font-size:12px;line-height:1.3}
+.pod-substack svg{flex:none}.pod-substack:hover{color:#00d9ff;border-color:#00d9ff}
+@media(max-width:760px){.pod-substack{font-size:12px;margin-top:10px}}

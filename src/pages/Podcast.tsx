@@ -72,6 +72,7 @@ const Podcast = () => {
           <div className="pod-copy"><span className="pod-eyebrow">One Connection. One Story.</span><h1 id="pod-title" className="font-bebas">WIN THE NIGHT <span>PODCAST</span></h1><p>Real conversations about mental health, connection, and honest human experience.</p>
             <div className="pod-platforms">{platforms.map(platform=><a href={platform.href} key={platform.name} target="_blank" rel="noopener noreferrer" aria-label={`Listen on ${platform.name}`} title={platform.name} className="pod-platform"><PlatformIcon name={platform.css}/><span><small>Listen on</small><b className="pod-platform-full">{platform.name}</b><b className="pod-platform-short" aria-hidden="true">{platform.short}</b></span><ArrowUpRight size={15}/></a>)}</div>
             <a className="pod-rss" href={RSS}><Rss size={14}/> RSS feed · Follow in any podcast app <ArrowUpRight size={12}/></a>
+            <a className="pod-substack" href="https://winthenight.blog" target="_blank" rel="noopener noreferrer">Support &amp; Watch Ad-free on Substack <ArrowUpRight size={12}/></a>
           </div>
         </div>
       </section>
