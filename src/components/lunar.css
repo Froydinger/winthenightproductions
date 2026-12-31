@@ -62,3 +62,6 @@
 .wtn-3d-wrap canvas{opacity:0;transform:none;transition:none!important}
 .wtn-3d-wrap.wtn-entered canvas{opacity:1;transform:none;transition:none!important}
 .wtn-3d-wrap::before,.wtn-3d-wrap.wtn-entered::before{transform:translate(-50%,-50%);transition:none!important}
+
+/* During the 336ms reveal only, clip the real renderer at the hero's own neon-divider boundary. */
+.wtn-3d-wrap canvas.wtn-hero-viewport{position:absolute;inset:auto;left:var(--lunar-view-x);top:var(--lunar-view-y);width:var(--lunar-view-w)!important;height:var(--lunar-view-h)!important;pointer-events:none;max-width:none;max-height:none}

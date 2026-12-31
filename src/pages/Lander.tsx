@@ -16,6 +16,7 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { NewsletterDialog } from "@/components/NewsletterSubscribe";
 import "./editorial-hero.css";
+import "./signal-body.css";
 
 const Lander = () => {
   const containerRef = useRef<HTMLElement>(null);
@@ -61,7 +62,7 @@ const Lander = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans">
+      <main className="wtn-home-signal min-h-screen bg-black text-white overflow-x-hidden font-sans">
         
         {/* ===== SECTION 1: SCROLL-DRIVEN EDITORIAL HERO ===== */}
         <section ref={containerRef} className="wtn-editorial-hero" aria-labelledby="wtn-hero-title">

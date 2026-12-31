@@ -62,7 +62,8 @@ function stage(wrapper) {
       vec2 q=vec2(p.x*5.-uTime*.6+uPhase,p.y*6.+uTime*.25);
       float cloud=fbm(q+vec2(fbm(q*.7),fbm(q*.9+9.1))*1.8);
       float detail=smoothstep(.33,.76,cloud);
-      float wisps=pow(detail,2.1)*band*edge;
+      float feather=smoothstep(0.0,.18,p.x)*(1.0-smoothstep(.82,1.0,p.x))*smoothstep(0.0,.20,p.y)*(1.0-smoothstep(.80,1.0,p.y));
+      float wisps=pow(detail,2.1)*band*edge*feather;
       gl_FragColor=vec4(mix(vec3(.01,.14,.26),vec3(.12,.66,.96),detail),wisps*uAlpha*.54);}
   `;
   for(let i=0;i<3;i++){
@@ -115,7 +116,19 @@ function stage(wrapper) {
     if(keys[e.key]){e.preventDefault();motion=null;targetYaw=yaw;targetPitch=pitch;adjust(...keys[e.key]);returnAt=reduced?Infinity:performance.now()+900;}
   });
   let needsFrame=true;
-  const resize=()=>{needsFrame=true;const w=Math.max(1,wrapper.clientWidth),h=Math.max(1,wrapper.clientHeight);renderer.setSize(w,h,false);const ar=w/h;camera.left=-3.85*ar;camera.right=3.85*ar;camera.updateProjectionMatrix();};
+  const hero=wrapper.closest('.wtn-editorial-hero');
+  let wideEntrance=!reduced&&!!hero,view={w:1,h:1,x:0,y:0,startY:4.1};
+  const layoutViewport=()=>{
+    const w=Math.max(1,wrapper.clientWidth),h=Math.max(1,wrapper.clientHeight),unit=7.7/h;
+    let vw=w,vh=h,x=0,y=0;
+    if(wideEntrance&&hero){const outer=hero.getBoundingClientRect(),inner=wrapper.getBoundingClientRect();vw=Math.max(1,hero.clientWidth);vh=Math.max(1,hero.clientHeight);x=outer.left-inner.left;y=outer.top-inner.top;}
+    if(vw!==view.w||vh!==view.h)renderer.setSize(vw,vh,false);
+    view={w:vw,h:vh,x,y,startY:wideEntrance?(vh+y-h/2)*unit+2.35:4.1};
+    if(wideEntrance){renderer.domElement.classList.add('wtn-hero-viewport');renderer.domElement.style.setProperty('--lunar-view-x',x+'px');renderer.domElement.style.setProperty('--lunar-view-y',y+'px');renderer.domElement.style.setProperty('--lunar-view-w',vw+'px');renderer.domElement.style.setProperty('--lunar-view-h',vh+'px');}else{renderer.domElement.classList.remove('wtn-hero-viewport')}
+    const cx=w/2-x,cy=h/2-y;
+    camera.left=-cx*unit;camera.right=(vw-cx)*unit;camera.top=cy*unit;camera.bottom=-(vh-cy)*unit;camera.updateProjectionMatrix();
+  };
+  const resize=()=>{needsFrame=true;layoutViewport();};
   const observer=new ResizeObserver(resize);observer.observe(wrapper);resize();
   const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting},{rootMargin:'80px'});visibility.observe(wrapper);
   active.set(wrapper,{dispose:()=>{listeners.abort();disposed=true;observer.disconnect();visibility.disconnect();document.removeEventListener('wtn-reset',onReset);glyphMaskTarget?.dispose();renderer.dispose();}});
@@ -225,16 +238,17 @@ function stage(wrapper) {
         entranceYaw=0;entranceInterrupted=true;
       }
       if(!entranceDone){
-        entranceElapsed=Math.min(1680,entranceElapsed+Math.min(dt,64));
-        const t=entranceElapsed/1680;
-        const lift=1-Math.pow(1-t,3.2);
+        layoutViewport();entranceElapsed=Math.min(336,entranceElapsed+Math.min(dt,64));
+        const t=entranceElapsed/336;
+        const u=Math.min(1,t/.80);
+        const springY=t<.80?view.startY*Math.pow(1-u,2.65):-.18*Math.pow(Math.sin(Math.PI*(t-.80)/.20),2);
         const anticipatoryOrbit=.11*Math.sin(Math.PI*t);
         if(!entranceInterrupted)entranceYaw=-Math.PI*1.20*(1-(t*t*(3-2*t)));
-        camera.position.set(anticipatoryOrbit,4.1*(1-lift),14);camera.lookAt(anticipatoryOrbit,4.1*(1-lift),.7);camera.updateMatrixWorld(true);
+        camera.position.set(anticipatoryOrbit,springY,14);camera.lookAt(anticipatoryOrbit,springY,.7);camera.updateMatrixWorld(true);
         revealTime.value=t*1.7;
         revealAlpha.value=Math.min(1,t*7)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
         mistGroup.visible=t<1;
-        if(t>=1){entranceDone=true;entranceYaw=0;lastTouch=now;camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
+        if(t>=1){entranceDone=true;entranceYaw=0;lastTouch=now;wideEntrance=false;layoutViewport();camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
       }else{wrapper.dataset.entrance='complete'}
       if(!held&&!motion&&now>=returnAt)startMotion('return',now);
       if(motion){
@@ -272,18 +286,18 @@ function stage(wrapper) {
       // Letter spill follows the visible front-facing lockup and fades naturally on rotation.
       frontSpill.value=Math.max(0,Math.cos(yaw+idle+entranceYaw)*Math.cos(pitch+idlePitch));
       camera.zoom=1;camera.updateProjectionMatrix();
-      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/1680);
+      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/336);wrapper.dataset.entranceViewport=wideEntrance?'hero':'logo';
       // Track the real lunar mesh's projected center and radius, independent of the lockup.
       if(lunarMesh){
         worldCenter.copy(sphereCenter).applyMatrix4(lunarMesh.matrixWorld);
         projectedCenter.copy(worldCenter).project(camera);
         const scale=lunarMesh.matrixWorld.getMaxScaleOnAxis();
         projectedEdge.copy(worldCenter).addScaledVector(horizontalAxis,sphereRadius*scale).project(camera);
-        const px=(projectedCenter.x+1)*wrapper.clientWidth*.5;
-        const py=(1-projectedCenter.y)*wrapper.clientHeight*.5;
-        const diameter=Math.abs(projectedEdge.x-projectedCenter.x)*wrapper.clientWidth/.85;
+        const px=view.x+(projectedCenter.x+1)*view.w*.5;
+        const py=view.y+(1-projectedCenter.y)*view.h*.5;
+        const diameter=Math.abs(projectedEdge.x-projectedCenter.x)*view.w/.85;
         wrapper.style.setProperty('--halo-x',px+'px');wrapper.style.setProperty('--halo-y',py+'px');wrapper.style.setProperty('--halo-size',diameter+'px');
-        wrapper.style.setProperty('--halo-breathe',reduced?'1':String((.96+.04*Math.sin(now*.00095))*(entranceDone?1:THREE.MathUtils.smoothstep(entranceElapsed,400,1200))));
+        wrapper.style.setProperty('--halo-breathe',reduced?'1':String((.96+.04*Math.sin(now*.00095))*(entranceDone?1:THREE.MathUtils.smoothstep(entranceElapsed,80,270))));
       }
       renderer.render(scene,camera);
       // Start the rise only after the actual GPU frame has painted.
