@@ -1,5 +1,5 @@
 {
-  "version": "20750df628aec23a14363190c35fc97b4caa5aa38d1195afd068c6970f100111",
+  "version": "f92d6d851f9add2adfbe47f47795654e8299106d43baefe6c6449bcf6844c7da",
   "pages": [
     {
       "path": "/",
@@ -539,6 +539,87 @@
         "Open the full podcast on YouTube Music"
       ],
       "data": {}
+    },
+    {
+      "path": "/podcast",
+      "source": "src/pages/Podcast.tsx",
+      "copy": [
+        "Spotify",
+        "https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w",
+        "Apple Podcasts",
+        "https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293",
+        "YouTube Music",
+        "https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf",
+        "Listen to Win The Night™ Podcast | Spotify, Apple Podcasts & YouTube Music",
+        "https://winthenight.org/podcast",
+        "Win The Night Moon Logo",
+        "One Connection. One Story.",
+        "WIN THE NIGHT",
+        "PODCAST",
+        "Real conversations about mental health, connection, and honest human experience.",
+        "_blank",
+        "noopener noreferrer",
+        "pod-platform",
+        "Listen on",
+        "RSS feed · Follow in any podcast app",
+        "The Audio Feed",
+        "Latest Conversations",
+        "episodes ·",
+        "Free to listen",
+        "status",
+        "Loading the latest conversations…",
+        "alert",
+        "The podcast feed is temporarily unavailable.",
+        "button",
+        "Try again",
+        "or listen on your preferred platform above.",
+        "pod-feature",
+        "pod-feature-content",
+        "pod-eyebrow",
+        "Now Playing",
+        "Ready to Listen",
+        "pod-controls",
+        "pod-bigplay",
+        "Pause episode",
+        "Play episode",
+        "currentColor",
+        "range",
+        "Episode playback position",
+        "/",
+        "none",
+        "Audio couldn’t start. Try again or use the podcast platforms above.",
+        "pod-rss",
+        "Watch the conversation",
+        "pod-search",
+        "Find an episode",
+        "search",
+        "Search by title...",
+        "pod-episode",
+        "pod-play",
+        "en-US",
+        "numeric",
+        "short",
+        "pod-duration",
+        "No episodes match that search.",
+        "pod-more",
+        "Load more episodes"
+      ],
+      "data": {
+        "platforms": [
+          {
+            "name": "Spotify",
+            "href": "https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w"
+          },
+          {
+            "name": "Apple Podcasts",
+            "href": "https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293"
+          },
+          {
+            "name": "YouTube Music",
+            "href": "https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf"
+          }
+        ]
+      }
     },
     {
       "path": "/blog",

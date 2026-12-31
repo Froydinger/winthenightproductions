@@ -7,4 +7,5 @@ http://invite.winthenight.org/* https://invite.social/251st-marine-corps-birthda
 /press /_route/press.html 200
 /sponsor /_route/sponsor.html 200
 /apple https://podcasts.apple.com/us/podcast/id6854483293 302!
+/podcast /_route/podcast.html 200
 /* /index.html 200

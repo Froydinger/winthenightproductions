@@ -7,6 +7,8 @@ export interface SubstackPodcastEpisode {
   audioUrl: string;
   pubDate: string;
   duration?: string;
+  episodeLink?: string;
+  imageUrl?: string;
 }
 
 export function parsePodcastFeed(xml: string): SubstackPodcastEpisode[] {
@@ -23,6 +25,8 @@ export function parsePodcastFeed(xml: string): SubstackPodcastEpisode[] {
     const id = get("guid") || get("link") || audioUrl;
     if (seen.has(id)) return [];
     seen.add(id);
+    const episodeLink = get("link");
+    const imageUrl = item.getElementsByTagName("itunes:image")[0]?.getAttribute("href") || "";
     return [{
       id,
       title: get("title") || "Untitled Episode",
@@ -30,6 +34,8 @@ export function parsePodcastFeed(xml: string): SubstackPodcastEpisode[] {
       audioUrl,
       pubDate: get("pubDate"),
       duration: get("itunes:duration") || undefined,
+      episodeLink: episodeLink.startsWith("https://") ? episodeLink : undefined,
+      imageUrl: imageUrl.startsWith("https://") ? imageUrl : undefined,
     }];
   });
 }

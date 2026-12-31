@@ -32,11 +32,16 @@ test('NightAI is mounted with the existing Win The Night logo and no legacy widg
 test('public routes exclude admin, hostile origins, query/session state and invalid chapter', () => {
   for (const path of ['/admin', '//evil.test', 'https://evil.test', '/about?email=secret', '/watch/chapter-99', '/reset-password', '/guest/private']) assert.equal(publicPath(path), null);
   assert.equal(publicPath('/about'), '/about');
+  assert.equal(publicPath('/podcast'), '/podcast');
   assert.equal(publicPath('/watch/chapter-7'), '/watch/:chapterId');
 });
 test('build snapshot includes current public resources/copy, no private routes; changed copy is extracted', async () => {
   const snapshot = await buildContext();
-  assert.equal(snapshot.pages.length, 26);
+  assert.equal(snapshot.pages.length, 27);
+  const podcast = snapshot.pages.find(p => p.path === "/podcast");
+  assert.ok(podcast.copy.includes("https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w"));
+  assert.ok(podcast.copy.includes("https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293"));
+  assert.ok(podcast.copy.includes("https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf"));
   const awardCopy = snapshot.pages.find(p => p.source.endsWith('/AwardCallout.tsx')).copy;
   assert.ok(awardCopy.includes('Winner · Media Innovator Awards 2026'));
   assert.ok(awardCopy.includes('Creative Media Innovator of the Year 2026 - Illinois'));

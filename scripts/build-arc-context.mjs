@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 // Explicit public routes only. Never ingest admin, submissions, session state or env files.
 export const routes = {
   '/': 'Lander', '/about': 'About', '/watch': 'Watch', '/watch/:chapterId': 'ChapterPage',
-  '/listen': 'Listen', '/blog': 'Blog', '/blog/:postId': 'BlogPost', '/guest': 'BeOurGuest',
+  '/listen': 'Listen', '/podcast': 'Podcast', '/blog': 'Blog', '/blog/:postId': 'BlogPost', '/guest': 'BeOurGuest',
   '/contact': 'Contact', '/support': 'Support', '/crisis-resources': 'CrisisResources',
   '/updates': 'Updates', '/legal': 'Legal', '/privacy': 'Privacy', '/terms': 'Terms',
 };

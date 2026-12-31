@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const base = 'https://winthenight.org';
 const shell = await readFile('dist/index.html', 'utf8');
 const routes = {
+  podcast: { title: "Listen to Win The Night™ Podcast | Spotify, Apple Podcasts & YouTube Music", description: "Listen to Win The Night™ Podcast on Spotify, Apple Podcasts, YouTube Music or directly from the public audio feed. Real conversations about mental health, recovery and human connection." },
   guest: {
     title: 'Be a Podcast Guest | Win The Night',
     description: 'Share lived experience or mental health work on an independent Chicago-area podcast. Book a free discovery call with Josh Lopez to see if there’s a fit.',
@@ -41,6 +42,9 @@ for (const [name, route] of Object.entries(routes)) {
         isPartOf: { '@type': 'WebSite', name: 'Win The Night', url: base + '/' },
       })}</script>`;
     });
+  if (name === "podcast") {
+    html = html.replace("</main>", '<section><h2>Listen to Win The Night™ Podcast</h2><p>Find the official show on <a href="https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w">Spotify</a>, <a href="https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293">Apple Podcasts</a>, <a href="https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf">YouTube Music</a>, or follow the <a href="https://www.spreaker.com/show/7775527/episodes/feed">Spreaker audio RSS feed</a>.</p></section></main>');
+  }
   if (!html.includes(`rel="canonical" href="${url}"`)) throw new Error(`Route metadata failed to render ${name}`);
   await writeFile(`dist/_route/${name}.html`, html);
 }
