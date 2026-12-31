@@ -6,10 +6,11 @@ const model='/lunar/full-model/moon.gltf';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const active=new Map();
 let master;
-function load(){return master ||= loadFullQuality();}
+function load(){return master ||= loadFullQuality().catch(e=>{master=undefined;throw e});}
 async function loadFullQuality(){
   const loader=new GLTFLoader();
-  if(!('DecompressionStream' in window))return loader.loadAsync(model+'?v=full-v1');
+  const loadRaw=()=>loader.loadAsync(model+'?v=full-v1').catch(()=>loader.loadAsync(model+'?v=full-v1&retry=1'));
+  if(!('DecompressionStream' in window))return loadRaw();
   const base=model.slice(0,model.lastIndexOf('/')+1), urls=[];
   try{
     const pref=window.__wtnLunarPrefetch;
@@ -26,7 +27,7 @@ async function loadFullQuality(){
     const gltf=await loader.parseAsync(JSON.stringify(json),base);
     gltf.userData ||= {};gltf.userData.losslessTransferBytes=compressed.reduce((n,b)=>n+b.size,0);
     return gltf;
-  }catch(e){return loader.loadAsync(model+'?v=full-v1')}
+  }catch(e){return loadRaw()}
   finally{urls.forEach(URL.revokeObjectURL);delete window.__wtnLunarPrefetch;}
 }
 function stage(wrapper) {
@@ -36,10 +37,12 @@ function stage(wrapper) {
   wrapper.setAttribute('role','group');wrapper.setAttribute('aria-label','Interactive three-dimensional Win The Night lunar logo. Drag left or right to spin. Use arrow keys to rotate or Home to reset.');wrapper.tabIndex=0;
   // Preserve React-owned DOM nodes; hide original hero art with CSS instead.
   const hint=document.createElement('span');hint.className='wtn-control-hint';hint.hidden=true;wrapper.append(hint);
-  const showUnavailable=()=>{wrapper.querySelector('canvas')?.remove();const fallback=document.createElement('img');fallback.className='wtn-webgl-error-fallback';fallback.src=staticBrand;fallback.alt='Win The Night lunar logo';wrapper.append(fallback);};
+  let timer;const showUnavailable=(removeCanvas=true)=>{clearTimeout(timer);wrapper.dispatchEvent(new Event('wtn-lunar-error'));if(removeCanvas)wrapper.querySelector('canvas')?.remove();if(wrapper.querySelector('.wtn-webgl-error-fallback'))return;const fallback=document.createElement('img');fallback.className='wtn-webgl-error-fallback';fallback.src=staticBrand;fallback.alt='Win The Night lunar logo';wrapper.append(fallback);};
   let renderer;
   try {renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});}
   catch {active.set(wrapper,{dispose:()=>listeners.abort()});showUnavailable();return;}
+  timer=setTimeout(()=>showUnavailable(false),20000);
+  renderer.domElement.addEventListener('webglcontextlost',()=>showUnavailable());
   renderer.setPixelRatio(devicePixelRatio || 1);
   renderer.setClearColor(0x000000,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -189,11 +192,11 @@ function stage(wrapper) {
   const markScroll=()=>{scrollingUntil=performance.now()+180};window.addEventListener('scroll',markScroll,{passive:true,signal:listeners.signal});
   const hero=wrapper.closest('.wtn-editorial-hero,.pod-hero');
   const fullHeroViewport=!!hero;
-  let wideEntrance=!reduced&&fullHeroViewport,view={w:1,h:1,x:0,y:0,startY:4.1},viewRevision=0,scissorPrevious=null;
+  let wideEntrance=false,view={w:1,h:1,x:0,y:0,startY:4.1},viewRevision=0,scissorPrevious=null;
   const layoutViewport=()=>{
     const w=Math.max(1,wrapper.clientWidth),h=Math.max(1,wrapper.clientHeight),unit=7.7/h;
     let vw=w,vh=h,x=0,y=0;
-    if(fullHeroViewport&&hero){const outer=hero.getBoundingClientRect(),inner=wrapper.getBoundingClientRect();vw=Math.max(1,hero.clientWidth);vh=Math.max(1,hero.clientHeight);x=outer.left-inner.left;y=outer.top-inner.top;}
+    if(fullHeroViewport&&hero){const outer=hero.getBoundingClientRect(),inner=wrapper.getBoundingClientRect();const left=outer.left-inner.left,top=outer.top-inner.top;vw=Math.max(1,Math.min(hero.clientWidth,Math.ceil(w*1.48)));vh=Math.max(1,Math.min(hero.clientHeight,Math.ceil(h*1.48)));x=Math.max(left,Math.min(left+hero.clientWidth-vw,(w-vw)/2));y=Math.max(top,Math.min(top+hero.clientHeight-vh,(h-vh)/2));}
     if(vw===view.w&&vh===view.h&&Math.abs(x-view.x)<.1&&Math.abs(y-view.y)<.1&&w===view.logoW&&h===view.logoH)return;
     if(vw!==view.w||vh!==view.h){renderer.setSize(vw,vh,false);viewRevision++;scissorPrevious=null;mistViewport.value.set(renderer.domElement.width,renderer.domElement.height);mistEdgePx.value=Math.min(110,vw*.24)*(devicePixelRatio||1);}
     view={w:vw,h:vh,x,y,logoW:w,logoH:h,startY:fullHeroViewport?(vh+y-h/2)*unit+2.35:4.1};
@@ -202,9 +205,9 @@ function stage(wrapper) {
     camera.left=-cx*unit;camera.right=(vw-cx)*unit;camera.top=cy*unit;camera.bottom=-(vh-cy)*unit;camera.updateProjectionMatrix();
   };
   const resize=()=>{needsFrame=true;layoutViewport();};
-  const observer=new ResizeObserver(resize);observer.observe(wrapper);resize();
+  const observer=new ResizeObserver(resize);observer.observe(wrapper);if(hero)observer.observe(hero);resize();
   const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting},{rootMargin:'80px'});visibility.observe(wrapper);
-  active.set(wrapper,{dispose:()=>{listeners.abort();disposed=true;observer.disconnect();visibility.disconnect();document.removeEventListener('wtn-reset',onReset);glyphMaskTarget?.dispose();renderer.dispose();}});
+  active.set(wrapper,{dispose:()=>{listeners.abort();clearTimeout(timer);disposed=true;observer.disconnect();visibility.disconnect();document.removeEventListener('wtn-reset',onReset);glyphMaskTarget?.dispose();renderer.dispose();}});
   load().then(async gltf=>{
     if(disposed)return;
     const actual=gltf.scene.clone(true);
@@ -292,15 +295,22 @@ function stage(wrapper) {
     }wrapper.dataset.model='actual-lroc-lola-glyphs';wrapper.dataset.transferBytes=String(gltf.userData?.losslessTransferBytes||28696212);resize();
     // Precompile and upload untouched textures while the canvas remains transparent; no first-visible-frame shader penalty.
     const warmStart=performance.now();
-    mistGroup.visible=!reduced;revealAlpha.value=.01;cometGroup.visible=!reduced;
+    mistGroup.visible=false;revealAlpha.value=0;cometGroup.visible=!reduced;
     try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);}catch{}
     if(disposed)return;
     const textures=new Set();scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)for(const value of Object.values(m))if(value?.isTexture)textures.add(value)});
     for(const tex of textures)try{renderer.initTexture(tex)}catch{}
     renderer.setScissorTest(false);renderer.render(scene,camera);
+    // The warm frame uploads real geometry/textures; wait for GPU completion without blocking the UI.
+    try{const gl=renderer.getContext(),sync=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if(sync){gl.flush();const waitStart=performance.now();await new Promise(resolve=>{const check=()=>{if(disposed){resolve();return}const state=gl.clientWaitSync(sync,0,0);if(state===gl.TIMEOUT_EXPIRED&&!gl.isContextLost()&&performance.now()-waitStart<4000){requestAnimationFrame(check);return}resolve()};requestAnimationFrame(check)});gl.deleteSync(sync)}}catch{}
+    if(disposed)return;
+    // A clean browser frame separates the warm-up from the visible entrance clock.
+    await new Promise(resolve=>requestAnimationFrame(resolve));if(disposed)return;
     mistGroup.visible=false;revealAlpha.value=0;cometGroup.visible=false;
     wrapper.dataset.prefillMs=String(Math.round(performance.now()-warmStart));
-    let hasEntered=false,entranceElapsed=0,entranceDone=reduced;
+    wrapper.dataset.gpuWarm='complete';
+    let hasEntered=false,entranceElapsed=850,entranceDone=true;lastTouch=performance.now();
     let entranceYaw=0,entrancePitch=0,entranceInterrupted=false;
     const projectedCenter=new THREE.Vector3(),worldCenter=new THREE.Vector3(),projectedEdge=new THREE.Vector3(),horizontalAxis=new THREE.Vector3(1,0,0);
     const sphereCenter=new THREE.Vector3();let sphereRadius=3.2;
@@ -318,10 +328,10 @@ function stage(wrapper) {
       wrapper.dataset.modelScreenBounds=JSON.stringify([minX,minY,maxX,maxY].map(x=>Math.round(x*10)/10));
       return {left:Math.max(0,minX-pad),top:Math.max(0,minY-pad),right:Math.min(view.w,maxX+pad),bottom:Math.min(view.h,maxY+pad)};
     }
-    let lastFrame=0,frameTimes=[],renderTimes=[],transitionCleared=false;
+    let lastFrame=0,frameTimes=[],renderTimes=[],transitionCleared=false,entranceStart=0;
     function frame(now){
       if(disposed)return;
-      requestAnimationFrame(frame);if(!visible||document.hidden)return;
+      requestAnimationFrame(frame);if((!visible&&hasEntered)||document.hidden)return;
       if(entranceDone&&!held&&!motion&&!reduced&&now<scrollingUntil){if(!scrollPauseStart)scrollPauseStart=now;return}
       if(scrollPauseStart){lastTouch+=now-scrollPauseStart;scrollPauseStart=0;}
       const moving=!entranceDone||held||!!motion||cometGroup.visible||Math.abs(yaw-targetYaw)>.0005||Math.abs(pitch-targetPitch)>.0005;
@@ -336,7 +346,7 @@ function stage(wrapper) {
         entranceYaw=entrancePitch=0;entranceInterrupted=true;
       }
       if(!entranceDone){
-        layoutViewport();entranceElapsed=Math.min(850,entranceElapsed+Math.min(dt,64));
+        if(!entranceStart)entranceStart=now;entranceElapsed=Math.min(850,now-entranceStart);
         const t=entranceElapsed/850;
         const u=Math.min(1,t/.76);
         const smooth5=x=>x*x*x*(10+x*(-15+6*x));
@@ -351,9 +361,9 @@ function stage(wrapper) {
         camera.position.set(anticipatoryOrbit,springY,14);camera.lookAt(anticipatoryOrbit,springY,.7);camera.updateMatrixWorld(true);
         revealTime.value=t*1.7;
         revealAlpha.value=Math.min(1,t*7)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
-        mistGroup.visible=t<1;
+        mistGroup.visible=false;
         if(t>=1){entranceDone=true;entranceYaw=entrancePitch=0;lastTouch=now;wideEntrance=false;camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
-      }else{wrapper.dataset.entrance='complete';if(fullHeroViewport)layoutViewport()}
+      }else{wrapper.dataset.entrance='complete';if(fullHeroViewport&&(held||motion))layoutViewport()}
       if(!held&&!motion&&now>=returnAt)startMotion('return',now);
       if(motion){
         motion.elapsed+=Math.min(dt,64);
@@ -421,7 +431,7 @@ function stage(wrapper) {
       wrapper.dataset.renderMs=String(Math.round(renderTimes.reduce((a,b)=>a+b,0)/renderTimes.length*10)/10);
       wrapper.dataset.viewportAllocations=String(viewRevision);
       // Start the rise only after the actual GPU frame has painted.
-      if(!hasEntered){hasEntered=true;wrapper.classList.add('wtn-ready','wtn-entered');}
+      if(!hasEntered){hasEntered=true;clearTimeout(timer);wrapper.querySelector('.wtn-webgl-error-fallback')?.remove();wrapper.classList.add('wtn-ready','wtn-entered');wrapper.dispatchEvent(new Event('wtn-lunar-ready'));}
     }
     requestAnimationFrame(frame);
   }).catch(()=>{if(!disposed)showUnavailable();renderer.dispose()});

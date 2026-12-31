@@ -78,3 +78,21 @@
 .wtn-hero-scene[data-native-depth] .wtn-hero-sky{animation:wtnFarDepth linear both;animation-duration:auto;animation-timeline:scroll(root block);animation-range:0px var(--wtn-hero-travel)}
 .wtn-hero-scene[data-native-depth]>.wtn-star-twinkle{animation:wtnNearDepth linear both;animation-duration:auto;animation-timeline:scroll(root block);animation-range:0px var(--wtn-hero-travel)}
 @media(prefers-reduced-motion:reduce){.wtn-hero-scene>.wtn-star-twinkle{top:0;height:100%;transform:none!important;animation:none!important;will-change:auto}.wtn-hero-scene[data-native-depth] .wtn-hero-sky{animation:none!important;transform:none!important}}
+
+/* Purpose-built branded loading state; nonblocking over the lunar area only. */
+.wtn-lunar-loader{position:absolute;left:50%;top:50%;z-index:3;display:grid;justify-items:center;gap:9px;transform:translate(-50%,-50%);width:160px;pointer-events:none;opacity:1;transition:opacity .18s ease;isolation:isolate}
+.wtn-lunar-loader img{display:block;width:106px;height:106px;object-fit:contain;visibility:visible!important;filter:drop-shadow(0 0 12px #1899d454);animation:wtnLoaderBreathe 2.2s ease-in-out infinite}
+.wtn-lunar-loader span{font:600 9px/1.15 system-ui,sans-serif;letter-spacing:.19em;color:#a3d3e2;white-space:nowrap}
+.wtn-lunar-loader i{width:90px;height:2px;display:block;position:relative;background:#173747;border-radius:5px;overflow:hidden}
+.wtn-lunar-loader i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#5ddcfa,transparent);transform:translateX(-100%);animation:wtnLoadingSignal 1.25s ease-in-out infinite}
+.wtn-lunar-loader.is-complete{opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s .18s}
+.wtn-lunar-loader.is-complete img,.wtn-lunar-loader.is-complete i::after{animation:none}
+@keyframes wtnLoadingSignal{to{transform:translateX(100%)}}
+@keyframes wtnLoaderBreathe{50%{filter:drop-shadow(0 0 19px #1899d489)}}
+@media(max-width:760px){.wtn-lunar-loader img{width:84px;height:84px}.wtn-lunar-loader{gap:7px}}
+@media(prefers-reduced-motion:reduce){.wtn-lunar-loader,.wtn-lunar-loader.is-complete{transition:none}.wtn-lunar-loader img,.wtn-lunar-loader i::after{animation:none}.wtn-lunar-loader i::after{transform:none}}
+.wtn-hero-moon .wtn-lunar-loader img,.pod-moon .wtn-lunar-loader img{visibility:visible!important}
+.wtn-lunar-loader.is-complete img{visibility:hidden!important}
+/* The approved precise 4K sky is stationary: no extra scrolling canvas or oversized paint layer. */
+.wtn-editorial-hero .wtn-hero-sky{inset:0!important;background-size:cover!important;transform:none!important;animation:none!important;will-change:auto!important}
+.wtn-hero-scene>.wtn-star-twinkle{display:none!important}
