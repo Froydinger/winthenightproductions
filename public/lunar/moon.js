@@ -234,7 +234,7 @@ function stage(wrapper) {
         revealTime.value=t*1.7;
         revealAlpha.value=Math.min(1,t*7)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
         mistGroup.visible=t<1;
-        if(t>=1){entranceDone=true;entranceYaw=0;camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
+        if(t>=1){entranceDone=true;entranceYaw=0;lastTouch=now;camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
       }else{wrapper.dataset.entrance='complete'}
       if(!held&&!motion&&now>=returnAt)startMotion('return',now);
       if(motion){
@@ -262,7 +262,7 @@ function stage(wrapper) {
         const ease=reduced?1:1-Math.exp(-dt/95);
         yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;
       }
-      const idleActive=!reduced&&!held&&!motion&&now<returnAt&&returnAt===Infinity&&now-lastTouch>2600;
+      const idleActive=entranceDone&&!reduced&&!held&&!motion&&now<returnAt&&returnAt===Infinity&&now-lastTouch>2600;
       const age=Math.max(0,now-lastTouch-2600),fade=THREE.MathUtils.smoothstep(age,0,1500);
       idleYaw=idleActive?fade*.060*Math.sin(age*.00074):0;
       idlePitch=idleActive?fade*.021*Math.sin(age*.00054):0;
