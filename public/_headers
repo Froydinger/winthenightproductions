@@ -1,0 +1,7 @@
+
+/lunar/full-model/*
+  Cache-Control: public, max-age=31536000, immutable
+/lunar/three/*
+  Cache-Control: public, max-age=31536000, immutable
+/lunar/relight-starfield-4k.*
+  Cache-Control: public, max-age=31536000, immutable

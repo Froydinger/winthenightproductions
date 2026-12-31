@@ -67,7 +67,7 @@ const Lander = () => {
         {/* ===== SECTION 1: SCROLL-DRIVEN EDITORIAL HERO ===== */}
         <section ref={containerRef} className="wtn-editorial-hero" aria-labelledby="wtn-hero-title">
           <div className="wtn-hero-scene" aria-hidden="true">
-            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: "url(/lunar/relight-starfield-4k.png)" }} />
+            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: "url(/lunar/relight-starfield-4k.webp)" }} />
             <div className="wtn-hero-tone" />
             <div className="wtn-hero-shade" />
           </div>
@@ -83,11 +83,11 @@ const Lander = () => {
               <h1 id="wtn-hero-title" className="font-bebas"><span>ONE</span>CONVERSATION</h1>
               <p className="wtn-hero-slogan">One Connection. One Story.<br /><span>One Conversation at a Time.</span></p>
               <div className="wtn-hero-actions">
-                <a className="wtn-hero-button wtn-hero-primary" href="https://youtube.com/@winthenight?sub_confirmation=1" target="_blank" rel="noopener noreferrer"><Youtube className="w-5 h-5" /> Subscribe Now</a>
-                <a className="wtn-hero-button wtn-hero-ghost" href="#episodes">Watch Episodes</a>
+                <a className="wtn-hero-button wtn-hero-primary" href="https://youtube.com/@winthenight?sub_confirmation=1" target="_blank" rel="noopener noreferrer"><Youtube className="w-5 h-5" /> Subscribe</a>
+                <a className="wtn-hero-button wtn-hero-ghost" href="#episodes">Watch</a>
               </div>
               <div className="wtn-hero-platforms">
-                <span>Listen on</span>
+                <span>Follow us on:</span>
                 <a href="/spotify" className="wtn-hero-platform"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#071219" strokeLinecap="round"><path d="M5.1 9.1c4.7-1.2 9.8-.7 13.7 1.6" strokeWidth="1.8"/><path d="M6 12.3c4-.9 8.3-.5 11.8 1.4" strokeWidth="1.6"/><path d="M7 15.2c3.2-.7 6.4-.3 9.3 1.2" strokeWidth="1.4"/></g></svg>Spotify</a>
                 <a href="/apple" className="wtn-hero-platform"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a454e8"/><g stroke="white" fill="none" strokeWidth="1.5"><path d="M9.8 23.6a10.5 10.5 0 1 1 12.4 0"/><path d="M12.4 19.7a6.5 6.5 0 1 1 7.2 0"/></g><circle cx="16" cy="13.5" r="2.4" fill="#fff"/><path d="M12.8 20c0-3.1 6.4-3.1 6.4 0l-.9 6.9c-.24 1.7-4.36 1.7-4.6 0Z" fill="white"/></svg>Apple Podcasts</a>
               </div>
@@ -105,10 +105,6 @@ const Lander = () => {
         </section>
 
         <CyanRule />
-        <div className="relative z-10 bg-[#0d0d0d] px-6 py-8 sm:px-10">
-          <AwardCallout />
-        </div>
-
         {/* ===== SECTION 2: LATEST EPISODES ===== */}
         <section id="episodes" className="scroll-mt-20 bg-[#0d0d0d] py-0 relative z-40">
           <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] border-b border-[#1a1a1a]">
@@ -247,6 +243,9 @@ const Lander = () => {
                 </a>
               ))}
             </div>
+          </div>
+          <div className="relative z-10 mx-auto mt-9 max-w-[1400px]">
+            <AwardCallout />
           </div>
         </section>
 

@@ -6,7 +6,29 @@ const model='/lunar/full-model/moon.gltf';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const active=new Map();
 let master;
-function load(){return master ||= new GLTFLoader().loadAsync(model)}
+function load(){return master ||= loadFullQuality();}
+async function loadFullQuality(){
+  const loader=new GLTFLoader();
+  if(!('DecompressionStream' in window))return loader.loadAsync(model+'?v=full-v1');
+  const base=model.slice(0,model.lastIndexOf('/')+1), urls=[];
+  try{
+    const pref=window.__wtnLunarPrefetch;
+    const manifest=pref?.manifest||fetch(model+'?v=full-v1').then(r=>{if(!r.ok)throw Error('manifest');return r.text()});
+    const blobs=pref?.buffers||[0,1].map(i=>fetch(base+'full-'+i+'.bin.gz?v=full-v1').then(r=>{if(!r.ok)throw Error('buffer');return r.blob()}));
+    const [text,...compressed]=await Promise.all([manifest,...blobs]);const json=JSON.parse(text);
+    const buffers=await Promise.all(compressed.map(async (b,i)=>{
+      const expected=json.buffers[i].byteLength;
+      const raw=b.size===expected?await b.arrayBuffer():await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      if(raw.byteLength!==expected)throw Error('Lossless model size mismatch');
+      return raw;
+    }));
+    buffers.forEach((data,i)=>{const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));urls.push(url);json.buffers[i].uri=url;});
+    const gltf=await loader.parseAsync(JSON.stringify(json),base);
+    gltf.userData ||= {};gltf.userData.losslessTransferBytes=compressed.reduce((n,b)=>n+b.size,0);
+    return gltf;
+  }catch(e){return loader.loadAsync(model+'?v=full-v1')}
+  finally{urls.forEach(URL.revokeObjectURL);delete window.__wtnLunarPrefetch;}
+}
 function stage(wrapper) {
   if(active.has(wrapper))return;
   wrapper.classList.add('wtn-3d-wrap');
@@ -49,25 +71,28 @@ function stage(wrapper) {
   }));scatter.renderOrder=3;root.add(scatter);
   // Cinematic reveal, rendered by the same WebGL camera and actual model.
   // Procedural turbulent wisps are world-space layers in front of the lunar horizon.
-  const revealAlpha={value:0},revealTime={value:0};
+  const revealAlpha={value:0},revealTime={value:0},mistViewport={value:new THREE.Vector2(1,1)},mistEdgePx={value:64*(devicePixelRatio||1)};
   const mistGroup=new THREE.Group();scene.add(mistGroup);
   const mistVert='varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-  const mistFrag=`varying vec2 vUv;uniform float uTime,uAlpha,uPhase;
+  const mistFrag=`varying vec2 vUv;uniform float uTime,uAlpha,uPhase,uEdgePx;uniform vec2 uViewport;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
     float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
     float fbm(vec2 p){float v=0.0,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.02+vec2(13.2,7.8);a*=.5;}return v;}
     void main(){vec2 p=vUv;float wave=sin(p.x*8.4+uTime*1.3+uPhase)*.085;
       float edge=pow(max(0.,sin(p.x*3.14159265)),1.35);
       float band=exp(-pow((p.y-.48-wave)/.18,2.0));
+      float border=smoothstep(0.0,.18,p.x)*(1.0-smoothstep(.82,1.0,p.x))*smoothstep(0.0,.20,p.y)*(1.0-smoothstep(.80,1.0,p.y));
+      float screenFeather=smoothstep(0.0,uEdgePx,gl_FragCoord.x)*smoothstep(0.0,uEdgePx,gl_FragCoord.y)*smoothstep(0.0,uEdgePx,uViewport.x-gl_FragCoord.x)*smoothstep(0.0,uEdgePx,uViewport.y-gl_FragCoord.y);
+      if(band*edge*border*screenFeather*uAlpha<.001)discard;
       vec2 q=vec2(p.x*5.-uTime*.6+uPhase,p.y*6.+uTime*.25);
       float cloud=fbm(q+vec2(fbm(q*.7),fbm(q*.9+9.1))*1.8);
       float detail=smoothstep(.33,.76,cloud);
-      float feather=smoothstep(0.0,.18,p.x)*(1.0-smoothstep(.82,1.0,p.x))*smoothstep(0.0,.20,p.y)*(1.0-smoothstep(.80,1.0,p.y));
+      float feather=border*screenFeather;
       float wisps=pow(detail,2.1)*band*edge*feather;
       gl_FragColor=vec4(mix(vec3(.01,.14,.26),vec3(.12,.66,.96),detail),wisps*uAlpha*.54);}
   `;
   for(let i=0;i<3;i++){
-    const material=new THREE.ShaderMaterial({vertexShader:mistVert,fragmentShader:mistFrag,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:{uTime:revealTime,uAlpha:revealAlpha,uPhase:{value:i*2.13}}});
+    const material=new THREE.ShaderMaterial({vertexShader:mistVert,fragmentShader:mistFrag,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:{uTime:revealTime,uAlpha:revealAlpha,uViewport:mistViewport,uEdgePx:mistEdgePx,uPhase:{value:i*2.13}}});
     const mist=new THREE.Mesh(new THREE.PlaneGeometry(8.7-i*.35,2.6+i*.24),material);mist.position.set((i-1)*.33,-2.1+i*.17,3.8+i*.11);mist.rotation.z=(i-1)*.045;mist.renderOrder=12+i;mistGroup.add(mist);
   }
   const dustPositions=[],dustSizes=[];
@@ -75,6 +100,34 @@ function stage(wrapper) {
   for(let i=0;i<95;i++){dustPositions.push((rnd()-.5)*8,-2.25+(rnd()-.5)*2.6,3.9+rnd()*.7);dustSizes.push(1.0+rnd()*2.4)}
   const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute('position',new THREE.Float32BufferAttribute(dustPositions,3));dustGeometry.setAttribute('aSize',new THREE.Float32BufferAttribute(dustSizes,1));
   const dustMaterial=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:revealTime,uAlpha:revealAlpha,uDpr:{value:devicePixelRatio||1}},vertexShader:`attribute float aSize;uniform float uTime,uDpr;varying float vTwinkle;void main(){vec3 p=position;p.y+=uTime*.18;p.x+=sin(uTime*1.4+position.y*8.)*.08;vTwinkle=.35+.65*pow(.5+.5*sin(uTime*7.+position.x*13.),2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=aSize*uDpr;}`,fragmentShader:`uniform float uAlpha;varying float vTwinkle;void main(){float d=length(gl_PointCoord-.5);float a=(1.-smoothstep(.06,.5,d))*vTwinkle*uAlpha;gl_FragColor=vec4(.23,.76,1.,a);}`});const dust=new THREE.Points(dustGeometry,dustMaterial);dust.renderOrder=16;mistGroup.add(dust);mistGroup.visible=false;
+  // A small real cyan comet, inspired by the approved WTN shooting-star reveal.
+  // One sparse occasional orbit; no textures fetched and no additional WebGL context.
+  const cometGroup=new THREE.Group();scene.add(cometGroup);cometGroup.visible=false;
+  const cometN=32,cometPoints=Array.from({length:cometN},()=>new THREE.Vector3()),cometAlpha={value:0};
+  const orbitPoint=(a,target)=>target.set(4.22*Math.cos(a),1.72*Math.sin(a)+.23*Math.cos(a),3.86*Math.sin(a));
+  const makeTrail=(width,color,intensity)=>{
+    const geom=new THREE.BufferGeometry(),pos=new Float32Array(cometN*6),uv=new Float32Array(cometN*4),index=[];
+    for(let i=0;i<cometN;i++){uv.set([i/(cometN-1),0,i/(cometN-1),1],i*4);if(i<cometN-1){let k=i*2;index.push(k,k+1,k+2,k+1,k+3,k+2)}}
+    geom.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));geom.setAttribute('uv',new THREE.BufferAttribute(uv,2));geom.setIndex(index);
+    const mat=new THREE.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uAlpha:cometAlpha,uColor:{value:new THREE.Color(color)},uIntensity:{value:intensity}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vUv;uniform float uAlpha,uIntensity;uniform vec3 uColor;void main(){float taper=pow(1.-vUv.x,1.7);float feather=pow(max(0.,1.-abs(vUv.y*2.-1.)),1.3);gl_FragColor=vec4(uColor,uAlpha*uIntensity*taper*feather);}'});
+    const mesh=new THREE.Mesh(geom,mat);mesh.frustumCulled=false;mesh.renderOrder=8;cometGroup.add(mesh);return{geom,pos,width};
+  };
+  const trails=[makeTrail(.13,0x1c8cff,.25),makeTrail(.055,0x39d6ff,.95)];
+  const cometCore=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:0xd3faff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));cometCore.renderOrder=10;cometGroup.add(cometCore);
+  const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;const glowCtx=glowCanvas.getContext('2d');const glowGrad=glowCtx.createRadialGradient(32,32,0,32,32,32);glowGrad.addColorStop(0,'rgba(220,249,255,.94)');glowGrad.addColorStop(.18,'rgba(70,218,255,.8)');glowGrad.addColorStop(.5,'rgba(21,134,255,.24)');glowGrad.addColorStop(1,'rgba(0,94,255,0)');glowCtx.fillStyle=glowGrad;glowCtx.fillRect(0,0,64,64);
+  const cometGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending}));cometGlow.scale.set(.37,.37,1);cometGlow.renderOrder=9;cometGroup.add(cometGlow);
+  let cometStart=0,nextCometAt=Infinity;
+  function updateComet(now,ready){
+    if(reduced||!ready){cometStart=0;cometGroup.visible=false;nextCometAt=now+5500;return}
+    if(nextCometAt===Infinity)nextCometAt=now+5500;
+    if(!cometStart&&now>=nextCometAt)cometStart=now;
+    if(!cometStart)return;
+    const t=(now-cometStart)/2350;if(t>=1){cometStart=0;cometGroup.visible=false;nextCometAt=now+12500;return}
+    cometGroup.visible=true;const alpha=Math.min(1,t*8,(1-t)*8),a=-.15+Math.PI*2*t;cometAlpha.value=alpha;
+    for(let i=0;i<cometN;i++)orbitPoint(a-i/(cometN-1)*.97,cometPoints[i]);
+    cometCore.position.copy(cometPoints[0]);cometCore.material.opacity=alpha;cometGlow.position.copy(cometPoints[0]);cometGlow.material.opacity=alpha;
+    for(const trail of trails){for(let i=0;i<cometN;i++){const p=cometPoints[i],prev=cometPoints[Math.max(0,i-1)],next=cometPoints[Math.min(cometN-1,i+1)],dx=next.x-prev.x,dy=next.y-prev.y,len=Math.hypot(dx,dy)||1,w=trail.width*Math.pow(1-i/(cometN-1),.8);const nx=-dy/len*w,ny=dx/len*w;trail.pos.set([p.x+nx,p.y+ny,p.z,p.x-nx,p.y-ny,p.z],i*6)}trail.geom.attributes.position.needsUpdate=true}
+  }
   renderer.domElement.setAttribute('aria-hidden','true');wrapper.append(renderer.domElement);
   // The approved relight is calibrated on the real lunar relief and actual glyph geometry.
   let yaw=0,pitch=0,targetYaw=0,targetPitch=0,held=false,lastX=0,lastY=0,lastTouch=performance.now(),visible=true,disposed=false,idleYaw=0,idlePitch=0;
@@ -115,16 +168,19 @@ function stage(wrapper) {
     const keys={ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-20],ArrowDown:[0,20]};
     if(keys[e.key]){e.preventDefault();motion=null;targetYaw=yaw;targetPitch=pitch;adjust(...keys[e.key]);returnAt=reduced?Infinity:performance.now()+900;}
   });
-  let needsFrame=true;
-  const hero=wrapper.closest('.wtn-editorial-hero');
-  let wideEntrance=!reduced&&!!hero,view={w:1,h:1,x:0,y:0,startY:4.1};
+  let needsFrame=true,scrollingUntil=0,scrollPauseStart=0;
+  const markScroll=()=>{scrollingUntil=performance.now()+180};window.addEventListener('scroll',markScroll,{passive:true,signal:listeners.signal});
+  const hero=wrapper.closest('.wtn-editorial-hero,.pod-hero');
+  const fullHeroViewport=!!hero;
+  let wideEntrance=!reduced&&fullHeroViewport,view={w:1,h:1,x:0,y:0,startY:4.1},viewRevision=0,scissorPrevious=null;
   const layoutViewport=()=>{
     const w=Math.max(1,wrapper.clientWidth),h=Math.max(1,wrapper.clientHeight),unit=7.7/h;
     let vw=w,vh=h,x=0,y=0;
-    if(wideEntrance&&hero){const outer=hero.getBoundingClientRect(),inner=wrapper.getBoundingClientRect();vw=Math.max(1,hero.clientWidth);vh=Math.max(1,hero.clientHeight);x=outer.left-inner.left;y=outer.top-inner.top;}
-    if(vw!==view.w||vh!==view.h)renderer.setSize(vw,vh,false);
-    view={w:vw,h:vh,x,y,startY:wideEntrance?(vh+y-h/2)*unit+2.35:4.1};
-    if(wideEntrance){renderer.domElement.classList.add('wtn-hero-viewport');renderer.domElement.style.setProperty('--lunar-view-x',x+'px');renderer.domElement.style.setProperty('--lunar-view-y',y+'px');renderer.domElement.style.setProperty('--lunar-view-w',vw+'px');renderer.domElement.style.setProperty('--lunar-view-h',vh+'px');}else{renderer.domElement.classList.remove('wtn-hero-viewport')}
+    if(fullHeroViewport&&hero){const outer=hero.getBoundingClientRect(),inner=wrapper.getBoundingClientRect();vw=Math.max(1,hero.clientWidth);vh=Math.max(1,hero.clientHeight);x=outer.left-inner.left;y=outer.top-inner.top;}
+    if(vw===view.w&&vh===view.h&&Math.abs(x-view.x)<.1&&Math.abs(y-view.y)<.1&&w===view.logoW&&h===view.logoH)return;
+    if(vw!==view.w||vh!==view.h){renderer.setSize(vw,vh,false);viewRevision++;scissorPrevious=null;mistViewport.value.set(renderer.domElement.width,renderer.domElement.height);mistEdgePx.value=Math.min(64,vw*.16)*(devicePixelRatio||1);}
+    view={w:vw,h:vh,x,y,logoW:w,logoH:h,startY:fullHeroViewport?(vh+y-h/2)*unit+2.35:4.1};
+    if(fullHeroViewport){renderer.domElement.classList.add('wtn-hero-viewport');renderer.domElement.style.setProperty('--lunar-view-x',x+'px');renderer.domElement.style.setProperty('--lunar-view-y',y+'px');renderer.domElement.style.setProperty('--lunar-view-w',vw+'px');renderer.domElement.style.setProperty('--lunar-view-h',vh+'px');}else{renderer.domElement.classList.remove('wtn-hero-viewport')}
     const cx=w/2-x,cy=h/2-y;
     camera.left=-cx*unit;camera.right=(vw-cx)*unit;camera.top=cy*unit;camera.bottom=-(vh-cy)*unit;camera.updateProjectionMatrix();
   };
@@ -132,7 +188,7 @@ function stage(wrapper) {
   const observer=new ResizeObserver(resize);observer.observe(wrapper);resize();
   const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting},{rootMargin:'80px'});visibility.observe(wrapper);
   active.set(wrapper,{dispose:()=>{listeners.abort();disposed=true;observer.disconnect();visibility.disconnect();document.removeEventListener('wtn-reset',onReset);glyphMaskTarget?.dispose();renderer.dispose();}});
-  load().then(gltf=>{
+  load().then(async gltf=>{
     if(disposed)return;
     const actual=gltf.scene.clone(true);
     // Separate glyph-only front lighting; preserve lunar material and relief.
@@ -216,19 +272,44 @@ function stage(wrapper) {
 #include <opaque_fragment>`);
       };
       lunarMesh.material.customProgramCacheKey=()=> 'wtn-relight-v7-glyph-mask';
-    }wrapper.dataset.model='actual-lroc-lola-glyphs';resize();
+    }wrapper.dataset.model='actual-lroc-lola-glyphs';wrapper.dataset.transferBytes=String(gltf.userData?.losslessTransferBytes||28696212);resize();
+    // Precompile and upload untouched textures while the canvas remains transparent; no first-visible-frame shader penalty.
+    const warmStart=performance.now();
+    mistGroup.visible=!reduced;revealAlpha.value=.01;cometGroup.visible=!reduced;
+    try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);}catch{}
+    if(disposed)return;
+    const textures=new Set();scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)for(const value of Object.values(m))if(value?.isTexture)textures.add(value)});
+    for(const tex of textures)try{renderer.initTexture(tex)}catch{}
+    renderer.setScissorTest(false);renderer.render(scene,camera);
+    mistGroup.visible=false;revealAlpha.value=0;cometGroup.visible=false;
+    wrapper.dataset.prefillMs=String(Math.round(performance.now()-warmStart));
     let hasEntered=false,entranceElapsed=0,entranceDone=reduced;
     let entranceYaw=0,entrancePitch=0,entranceInterrupted=false;
     const projectedCenter=new THREE.Vector3(),worldCenter=new THREE.Vector3(),projectedEdge=new THREE.Vector3(),horizontalAxis=new THREE.Vector3(1,0,0);
     const sphereCenter=new THREE.Vector3();let sphereRadius=3.2;
     if(lunarMesh){lunarMesh.geometry.computeBoundingSphere();sphereCenter.copy(lunarMesh.geometry.boundingSphere.center);sphereRadius=lunarMesh.geometry.boundingSphere.radius;}
-    let lastFrame=0;
+    // Conservative full root-space bounds include original lunar relief, both optical shells,
+    // all 3D glyph layers (including their depth), and any rotation/settle overshoot.
+    root.updateMatrixWorld(true);
+    const fullBounds=new THREE.Box3().setFromObject(root),boundCorners=[],cornerTemp=new THREE.Vector3();
+    for(const x of [fullBounds.min.x,fullBounds.max.x])for(const y of [fullBounds.min.y,fullBounds.max.y])for(const z of [fullBounds.min.z,fullBounds.max.z])boundCorners.push(new THREE.Vector3(x,y,z));
+    function projectedModelBounds(){
+      let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+      for(const point of boundCorners){cornerTemp.copy(point).applyMatrix4(root.matrixWorld).project(camera);const x=(cornerTemp.x+1)*view.w*.5,y=(1-cornerTemp.y)*view.h*.5;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+      if(cometGroup.visible)for(const p of cometPoints){cornerTemp.copy(p).project(camera);const x=(cornerTemp.x+1)*view.w*.5,y=(1-cornerTemp.y)*view.h*.5;minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
+      const pad=cometGroup.visible?24:12;
+      wrapper.dataset.modelScreenBounds=JSON.stringify([minX,minY,maxX,maxY].map(x=>Math.round(x*10)/10));
+      return {left:Math.max(0,minX-pad),top:Math.max(0,minY-pad),right:Math.min(view.w,maxX+pad),bottom:Math.min(view.h,maxY+pad)};
+    }
+    let lastFrame=0,frameTimes=[],renderTimes=[],transitionCleared=false;
     function frame(now){
       if(disposed)return;
       requestAnimationFrame(frame);if(!visible||document.hidden)return;
-      const moving=!entranceDone||held||!!motion||Math.abs(yaw-targetYaw)>.0005||Math.abs(pitch-targetPitch)>.0005;
+      if(entranceDone&&!held&&!motion&&!reduced&&now<scrollingUntil){if(!scrollPauseStart)scrollPauseStart=now;return}
+      if(scrollPauseStart){lastTouch+=now-scrollPauseStart;scrollPauseStart=0;}
+      const moving=!entranceDone||held||!!motion||cometGroup.visible||Math.abs(yaw-targetYaw)>.0005||Math.abs(pitch-targetPitch)>.0005;
       
-      if(now-lastFrame<(moving?16:41))return;
+      if(!moving&&now-lastFrame<32)return;
       if(reduced&&!needsFrame&&!motion&&Math.abs(yaw-targetYaw)<0.0001&&Math.abs(pitch-targetPitch)<0.0001)return;
       const dt=lastFrame?Math.min(100,now-lastFrame):16;lastFrame=now;needsFrame=false;
       if(!entranceDone&&!entranceInterrupted&&(held||interacted)){
@@ -254,8 +335,8 @@ function stage(wrapper) {
         revealTime.value=t*1.7;
         revealAlpha.value=Math.min(1,t*7)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
         mistGroup.visible=t<1;
-        if(t>=1){entranceDone=true;entranceYaw=entrancePitch=0;lastTouch=now;wideEntrance=false;layoutViewport();camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
-      }else{wrapper.dataset.entrance='complete'}
+        if(t>=1){entranceDone=true;entranceYaw=entrancePitch=0;lastTouch=now;wideEntrance=false;camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
+      }else{wrapper.dataset.entrance='complete';if(fullHeroViewport)layoutViewport()}
       if(!held&&!motion&&now>=returnAt)startMotion('return',now);
       if(motion){
         motion.elapsed+=Math.min(dt,64);
@@ -288,12 +369,13 @@ function stage(wrapper) {
       idleYaw=idleActive?-.060*Math.sin(age*.00074):0;
       idlePitch=idleActive?.021*Math.sin(age*.00054):0;
       const idle=idleYaw;
+      updateComet(now,entranceDone&&!held&&!motion&&returnAt===Infinity);wrapper.dataset.comet=String(cometGroup.visible);
       wrapper.dataset.motion=motion?.kind|| (held&&dragged?'drag':'rest');
       root.rotation.set(pitch+idlePitch+entrancePitch,yaw+idle+entranceYaw,0);root.updateMatrixWorld(true);inverseLogoRoot.copy(root.matrixWorld).invert();
       // Letter spill follows the visible front-facing lockup and fades naturally on rotation.
       frontSpill.value=Math.max(0,Math.cos(yaw+idle+entranceYaw)*Math.cos(pitch+idlePitch+entrancePitch));
-      camera.zoom=1;camera.updateProjectionMatrix();
-      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/850);wrapper.dataset.entranceViewport=wideEntrance?'hero':'logo';wrapper.dataset.idleYaw=String(idleYaw);wrapper.dataset.idlePitch=String(idlePitch);
+      camera.zoom=1;
+      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.rotationX=String(root.rotation.x);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/850);wrapper.dataset.entranceViewport=wideEntrance?'hero':'logo';wrapper.dataset.idleYaw=String(idleYaw);wrapper.dataset.idlePitch=String(idlePitch);
       // Track the real lunar mesh's projected center and radius, independent of the lockup.
       if(lunarMesh){
         worldCenter.copy(sphereCenter).applyMatrix4(lunarMesh.matrixWorld);
@@ -306,7 +388,21 @@ function stage(wrapper) {
         wrapper.style.setProperty('--halo-x',px+'px');wrapper.style.setProperty('--halo-y',py+'px');wrapper.style.setProperty('--halo-size',diameter+'px');
         wrapper.style.setProperty('--halo-breathe',reduced?'1':String((.96+.04*Math.sin(now*.00095))*(entranceDone?1:THREE.MathUtils.smoothstep(entranceElapsed,200,680))));
       }
-      renderer.render(scene,camera);
+      // Keep a single full-hero GPU allocation; after reveal, shade only the logo and its prior position.
+      if(fullHeroViewport&&entranceDone){
+        if(!transitionCleared){renderer.setScissorTest(false);renderer.clear(true,true,true);transitionCleared=true;}
+        const cur=projectedModelBounds();
+        const old=scissorPrevious||cur;
+        const l=Math.min(cur.left,old.left),t=Math.min(cur.top,old.top),r=Math.max(cur.right,old.right),b=Math.max(cur.bottom,old.bottom);
+        wrapper.dataset.scissorBounds=JSON.stringify([l,t,r,b].map(x=>Math.round(x*10)/10));
+        renderer.setScissor(l,view.h-b,Math.max(1,r-l),Math.max(1,b-t));renderer.setScissorTest(true);scissorPrevious=cur;
+      }else renderer.setScissorTest(false);
+      const renderStart=performance.now();renderer.render(scene,camera);
+      renderTimes.push(performance.now()-renderStart);frameTimes.push(dt);
+      if(renderTimes.length>120){renderTimes.shift();frameTimes.shift()}
+      wrapper.dataset.frameMs=String(Math.round(frameTimes.reduce((a,b)=>a+b,0)/frameTimes.length*10)/10);
+      wrapper.dataset.renderMs=String(Math.round(renderTimes.reduce((a,b)=>a+b,0)/renderTimes.length*10)/10);
+      wrapper.dataset.viewportAllocations=String(viewRevision);
       // Start the rise only after the actual GPU frame has painted.
       if(!hasEntered){hasEntered=true;wrapper.classList.add('wtn-ready','wtn-entered');}
     }

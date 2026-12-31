@@ -42,6 +42,7 @@ const Header = () => {
 
   const pageLinks = [
     { label: "Home", href: "/", icon: Home },
+    { label: "Watch", href: "/watch", icon: Youtube },
     { label: "Podcast", href: "/podcast", icon: Music },
     { label: "Community", href: "/updates", icon: Users },
     { label: "Be Our Guest", href: "/guest", icon: UserPlus },
@@ -51,6 +52,7 @@ const Header = () => {
   ];
 
   const primaryLinks = [
+    { label: "Watch", href: "/watch" },
     { label: "Podcast", href: "/podcast", emphasis: "podcast" },
     { label: "Guest", href: "/guest" },
     { label: "Care", href: "/crisis-resources", emphasis: "care" },
@@ -58,6 +60,7 @@ const Header = () => {
   ];
 
   const desktopLinks = [
+    { label: "Watch", href: "/watch" },
     { label: "Podcast", href: "/podcast", emphasis: "podcast" },
     { label: "Blog", href: "/blog" },
     { label: "Community", href: "/updates" },
@@ -95,13 +98,13 @@ const Header = () => {
         </a>
 
         {/* Compact mobile and desktop primary navigation */}
-        <nav aria-label="Primary navigation" className="flex xl:hidden items-center gap-0.5 min-[390px]:gap-1 mr-auto ml-1 sm:ml-4 min-w-0 flex-nowrap">
+        <nav aria-label="Primary navigation" className="flex xl:hidden items-center gap-0 min-[390px]:gap-0.5 sm:gap-1 mr-auto ml-0 sm:ml-4 min-w-0 flex-nowrap">
           {primaryLinks.map(({ label, href, emphasis }) => (
             <a
               key={href}
               href={href}
               aria-current={location.pathname === href ? "page" : undefined}
-              className={`px-1 min-[390px]:px-2 xl:px-3 py-1.5 text-[10px] min-[390px]:text-xs font-medium transition-colors duration-200 rounded-md uppercase tracking-wider whitespace-nowrap ${emphasis === "podcast" ? "font-bold text-[#00d9ff] hover:text-[#7dd7ff] hover:bg-[#00d9ff]/10 drop-shadow-[0_0_6px_rgba(0,217,255,0.6)]" : emphasis === "care" ? "font-bold text-[#10b981] hover:text-[#34d399] hover:bg-[#10b981]/10 drop-shadow-[0_0_6px_rgba(16,185,129,0.6)]" : "text-muted-foreground hover:text-white hover:bg-white/5"}`}
+              className={`px-[2px] min-[360px]:px-1 min-[390px]:px-1.5 sm:px-2 xl:px-3 py-1.5 text-[9px] min-[360px]:text-[10px] min-[390px]:text-[11px] sm:text-xs font-medium transition-colors duration-200 rounded-md uppercase tracking-normal sm:tracking-wider whitespace-nowrap ${emphasis === "podcast" ? "font-bold text-[#00d9ff] hover:text-[#7dd7ff] hover:bg-[#00d9ff]/10 drop-shadow-[0_0_6px_rgba(0,217,255,0.6)]" : emphasis === "care" ? "font-bold text-[#10b981] hover:text-[#34d399] hover:bg-[#10b981]/10 drop-shadow-[0_0_6px_rgba(16,185,129,0.6)]" : "text-muted-foreground hover:text-white hover:bg-white/5"}`}
             >
               {label}
             </a>

@@ -204,5 +204,16 @@
     ],
     "sha256": "d9f2ce5d873a8e7014f8b813e045b45f1554d8ac4611406c2384b609dda50a8a",
     "size": 6462850
+  },
+  "public/lunar/relight-starfield-4k.webp": {
+    "parts": [
+      "230e73772228442172b0b84d090c36815c256b50.part",
+      "2ad94b31ef5d4f2a2e0ac03565f89af9decc2a42.part",
+      "805759f9153b745b28e83af434adb28a2390271b.part",
+      "f80af7006fbc470c4624c7753e15d33f30b43dc2.part",
+      "14117e58fd9eebc009ae40308566b0c349d516bf.part"
+    ],
+    "sha256": "e7dc7643acbfbd2ff59f9a6cc8159b79720e7390857dde5b2da46212b1172f8d",
+    "size": 2946894
   }
 }

@@ -20,7 +20,7 @@
 /* Static logo instances use the actual transparent Blender render; no extra artificial halo. */
 .wtn-preview-brand{mask-image:none!important;filter:none!important}
 /* Private preview: actual Blender star field in the hero instead of mountain silhouettes. */
-.wtn-editorial-hero .wtn-hero-sky{background-image:url('/lunar/relight-starfield-4k.png')!important;background-position:center;background-size:cover;filter:none}
+.wtn-editorial-hero .wtn-hero-sky{background-image:url('/lunar/relight-starfield-4k.webp')!important;background-position:center;background-size:cover;filter:none}
 .wtn-editorial-hero .wtn-hero-back,.wtn-editorial-hero .wtn-hero-front{display:none!important}
 .wtn-editorial-hero .wtn-hero-tone{background:transparent}
 .wtn-editorial-hero .wtn-hero-shade{background:linear-gradient(0deg,#0d0d0d 0%,#0d0d0d55 8%,transparent 24%);pointer-events:none}
@@ -67,5 +67,14 @@
 .wtn-3d-wrap canvas.wtn-hero-viewport{position:absolute;inset:auto;left:var(--lunar-view-x);top:var(--lunar-view-y);width:var(--lunar-view-w)!important;height:var(--lunar-view-h)!important;pointer-events:none;max-width:none;max-height:none}
 
 /* Strong depth parallax, proportion-preserving cover and intentional overscan. */
-.wtn-editorial-hero .wtn-hero-sky{inset:-56% -6% -14%!important;background-size:cover!important;transform:translate3d(var(--wtn-space-x,0px),var(--wtn-space-y,0px),0)!important;will-change:transform}
+.wtn-editorial-hero .wtn-hero-sky{inset:-56% -6% -14%!important;background-size:cover!important;will-change:transform}
+.wtn-hero-scene:not([data-native-depth]) .wtn-hero-sky{transform:translate3d(var(--wtn-space-x,0px),var(--wtn-space-y,0px),0)!important}
 @media(prefers-reduced-motion:reduce){.wtn-editorial-hero .wtn-hero-sky{inset:-20% -5% -15%!important;transform:none!important;will-change:auto}}
+
+/* Near stars are an independently composited cached canvas, never repainted during scroll. */
+.wtn-hero-scene>.wtn-star-twinkle{position:absolute;inset:auto;left:-6%;top:-92%;width:112%;height:204%;pointer-events:none;will-change:transform;transform:translate3d(var(--wtn-near-x,0px),var(--wtn-near-y,0px),0)}
+@keyframes wtnFarDepth{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--wtn-hero-width) * .026),calc(var(--wtn-hero-travel) * .50),0)}}
+@keyframes wtnNearDepth{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--wtn-hero-width) * -.019),calc(var(--wtn-hero-travel) * .85),0)}}
+.wtn-hero-scene[data-native-depth] .wtn-hero-sky{animation:wtnFarDepth linear both;animation-duration:auto;animation-timeline:scroll(root block);animation-range:0px var(--wtn-hero-travel)}
+.wtn-hero-scene[data-native-depth]>.wtn-star-twinkle{animation:wtnNearDepth linear both;animation-duration:auto;animation-timeline:scroll(root block);animation-range:0px var(--wtn-hero-travel)}
+@media(prefers-reduced-motion:reduce){.wtn-hero-scene>.wtn-star-twinkle{top:0;height:100%;transform:none!important;animation:none!important;will-change:auto}.wtn-hero-scene[data-native-depth] .wtn-hero-sky{animation:none!important;transform:none!important}}
