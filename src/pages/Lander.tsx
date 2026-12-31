@@ -8,7 +8,7 @@ import InviteCTA from "@/components/InviteCTA";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Instagram, Youtube, Play, ArrowRight, ChevronDown } from "lucide-react";
+import { Instagram, Youtube, Play, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useYouTubeVideos } from "@/hooks/use-youtube-feed";
 import { defaultSiteSettings, fetchSiteSettings } from "@/lib/site-settings";
 import { CyanRule, Rule } from "@/components/magazine/SectionDivider";
@@ -204,11 +204,11 @@ const Lander = () => {
             <div className="space-y-6">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#00d9ff]">About Win The Night</p>
               <h2 className="font-bebas text-5xl sm:text-7xl leading-[0.95] tracking-wide text-white">
-                One <span className="font-playfair italic text-[#00d9ff]">connection</span><br />
+                One <span className="wtn-outline-word">connection</span><br />
                 changes everything.
               </h2>
               <p className="text-sm text-[#a6adb7] font-sans leading-relaxed max-w-lg">
-                Win The Night is an independent mental health podcast hosted by Josh Lopez and produced by Jake Freudinger. We talk about anxiety, grief, addiction recovery, inner child work, and generational trauma through long-form, honest conversations. Watch a full episode, take the audio with you, or share your own story.
+                Win The Night is an independent mental health media organization built on real conversations. Through our podcast, written stories and community resources, we make space for people to share what they’re going through and know they’re not alone.
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
@@ -284,6 +284,7 @@ const Lander = () => {
                     href={tile.href}
                     className="group block rounded-lg border border-[#1a1a1a] bg-[#050505] p-6 sm:p-7 hover:border-[#00d9ff]/50 hover:shadow-[0_0_24px_rgba(0,217,255,0.15)] transition-all h-full"
                   >
+                    <ArrowUpRight className="wtn-explore-arrow" size={17} aria-hidden="true" focusable="false" />
                     <div className="text-base sm:text-lg font-bold text-[#00d9ff] uppercase tracking-wider mb-3 font-bebas">
                       {tile.label}
                     </div>
