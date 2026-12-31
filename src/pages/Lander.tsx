@@ -257,7 +257,7 @@ const Lander = () => {
             className="absolute inset-x-0 -inset-y-12 pointer-events-none bg-cover bg-top brightness-[0.35] contrast-125 saturate-125 opacity-80"
             style={{
               y: prefersReducedMotion ? 0 : exploreSkyY,
-              backgroundImage: "url(/lunar/relight-starfield.png)",
+              backgroundImage: `url(${skyBackground})`,
             }}
             aria-hidden="true"
           />
