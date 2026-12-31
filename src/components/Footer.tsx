@@ -148,7 +148,7 @@ const Footer = () => {
               Powered by FDS™
             </a>
           </p>
-          <p>A mental health community built on real conversations</p>
+          <p>A mental health community built on real conversations.</p>
         </div>
       </div>
       <ContactDialog open={contactOpen} onOpenChange={setContactOpen} />

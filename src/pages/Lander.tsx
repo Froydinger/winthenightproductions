@@ -75,6 +75,11 @@ const Lander = () => {
             <motion.div className="wtn-hero-moon" style={{ y: prefersReducedMotion ? 0 : logoY }}>
               <LunarLogo />
             </motion.div>
+            <div className="wtn-hero-social-top" aria-label="Social media">
+              <a href="https://youtube.com/@winthenight" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube className="w-4 h-4" /></a>
+              <a href="https://instagram.com/win_the_night" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram className="w-4 h-4" /></a>
+              <a href="https://tiktok.com/@winthenightpod" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.04.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4c-.35 0-.7-.03-1.04-.1Z"/></svg></a>
+            </div>
             <div className="wtn-hero-guest">
               <a href="/guest" className="wtn-hero-button wtn-hero-ghost">Be Our Guest</a>
               <InviteCTA />
@@ -92,14 +97,6 @@ const Lander = () => {
                 <a href="/apple" className="wtn-hero-platform"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a454e8"/><g stroke="white" fill="none" strokeWidth="1.5"><path d="M9.8 23.6a10.5 10.5 0 1 1 12.4 0"/><path d="M12.4 19.7a6.5 6.5 0 1 1 7.2 0"/></g><circle cx="16" cy="13.5" r="2.4" fill="#fff"/><path d="M12.8 20c0-3.1 6.4-3.1 6.4 0l-.9 6.9c-.24 1.7-4.36 1.7-4.6 0Z" fill="white"/></svg>Apple Podcasts</a>
               </div>
             </motion.div>
-            <div className="wtn-hero-social">
-              <p>A mental health community built on real conversations.</p>
-              <div>
-                <a href="https://youtube.com/@winthenight" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube className="w-4 h-4" /></a>
-                <a href="https://instagram.com/win_the_night" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram className="w-4 h-4" /></a>
-                <a href="https://tiktok.com/@winthenightpod" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.04.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4c-.35 0-.7-.03-1.04-.1Z"/></svg></a>
-              </div>
-            </div>
             <motion.a href="#episodes" className="wtn-hero-scroll" style={{ opacity: prefersReducedMotion ? 1 : scrollHintOpacity }}><span>Scroll down to explore</span><ChevronDown className="w-4 h-4" /></motion.a>
           </div>
         </section>
