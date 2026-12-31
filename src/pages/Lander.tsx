@@ -208,7 +208,7 @@ const Lander = () => {
                 changes everything.
               </h2>
               <p className="text-sm text-[#a6adb7] font-sans leading-relaxed max-w-lg">
-                Win The Night is an independent mental health media organization built on real conversations. Through our podcast, written stories and community resources, we make space for people to share what they’re going through and know they’re not alone.
+                Win The Night™ is an independent mental health media organization built on real conversations. Through our podcast, written stories and community resources, we make space for people to share what they’re going through and know they’re not alone.
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
