@@ -92,7 +92,7 @@ const Lander = () => {
               </div>
             </motion.div>
             <div className="wtn-hero-social">
-              <p>A mental health community built on real conversations, not highlight reels.</p>
+              <p>A mental health community built on real conversations.</p>
               <div>
                 <a href="https://youtube.com/@winthenight" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube className="w-4 h-4" /></a>
                 <a href="https://instagram.com/win_the_night" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram className="w-4 h-4" /></a>
