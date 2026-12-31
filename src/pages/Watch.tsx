@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ShortsGrid from "@/components/ShortsGrid";
@@ -95,16 +95,16 @@ const Watch = () => {
   };
 
   return (
-    <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative">
+    <main className="wtn-signal-page wtn-signal-watch min-h-screen bg-black text-white overflow-x-hidden font-sans relative">
       <div className="fixed inset-0 z-0">
-        <AnimatedBackground />
+        <SignalBackdrop />
       </div>
 
       <Header />
 
       <div className="relative z-10 pt-20">
         {/* FULL-WIDTH PLAYLIST HERO */}
-        <section aria-label="Featured episode" className="relative py-12 px-4 sm:px-8">
+        <section aria-label="Featured episode" className="wtn-signal-feature relative py-12 px-4 sm:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="relative w-full aspect-video rounded-lg overflow-hidden shadow-2xl border border-[#1a1a1a]">
               <LatestEpisodePlayer videoId={latestVideoId} title="Win The Night – Latest Chapter" loading={isFetching} onRetry={() => { void refetch(); }} />

@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import { Rule, CyanRule } from "@/components/magazine/SectionDivider";
 import ScrollReveal from "@/components/ScrollReveal";
 import { useEffect } from "react";
@@ -34,14 +34,14 @@ const BeOurGuest = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
+      <main className="wtn-signal-page wtn-signal-guest min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
         <div className="fixed inset-0 z-0">
-          <AnimatedBackground />
+          <SignalBackdrop />
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 py-12 space-y-12 sm:px-6 sm:space-y-16">
           {/* Header */}
-          <div className="text-center space-y-4">
+          <div className="wtn-signal-heading text-center space-y-4">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#00d9ff]">Join the Show</p>
             <h1 className="font-bebas text-5xl md:text-7xl tracking-wide text-white leading-none">
               BE OUR <span className="text-[#00d9ff]">GUEST</span>

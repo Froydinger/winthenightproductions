@@ -144,7 +144,6 @@ const ArcMiniChat = () => {
       <header className="arc-head">
         <img src={wtnLogo} alt="Win The Night logo" width="34" height="34" />
         <div ref={panelTitle} tabIndex={-1}><strong>NightAI</strong><small>Ask about Win The Night</small></div>
-        <a href="https://askarc.chat" target="_blank" rel="noopener noreferrer">Full App</a>
         <button aria-label={isFullscreen ? 'Shrink chat' : 'Expand chat'} onClick={() => setIsFullscreen(!isFullscreen)}>{isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
         <button aria-label="Close chat" onClick={close}><X size={18} /></button>
       </header>
@@ -158,7 +157,13 @@ const ArcMiniChat = () => {
           <img src={wtnLogo} alt="" width="40" height="40" />
           <h2>Hey! I’m NightAI.</h2>
           <p>Find a conversation, learn about the show, or explore ways to get involved with Win The Night.</p>
-          <div className="arc-prompts">{['What is Win The Night?', 'Where can I find episodes?', 'How can I be a guest?'].map(prompt => <button key={prompt} onClick={() => { setInput(prompt); inputRef.current?.focus(); }}>{prompt}</button>)}</div>
+        <section className="arc-quick-starts" aria-labelledby="nightai-quick-heading">
+          <h3 id="nightai-quick-heading">Quick starts</h3>
+          <div className="arc-quick-grid" aria-label="Quick starts">
+            {['What is Win The Night?', 'Where can I listen or watch?', 'How can I be a guest?'].map(prompt => <button type="button" key={prompt} onClick={() => { setInput(prompt); inputRef.current?.focus(); }}>{prompt}</button>)}
+            <button type="button" onClick={() => setInquiry('contact')}>Contact team</button>
+          </div>
+        </section>
         </div>}
         {messages.map((message, index) => <div key={index} className={`arc-msg ${message.role}`}>
           <span className="arc-role">{message.role === 'user' ? 'YOU' : 'NIGHTAI'}</span>
@@ -166,11 +171,6 @@ const ArcMiniChat = () => {
         </div>)}
         {isLoading && <div className="arc-thinking" role="status">NightAI is thinking…</div>}
         {error && <div className="arc-status" role="alert">{error}<button onClick={() => void send(messages)}>Retry</button></div>}
-      </div>
-      <div className="arc-inquiry-actions" aria-label="Send an inquiry">
-        <a href="/guest#discovery-call" className="inline-flex min-h-9 items-center rounded border border-white/20 px-3 text-xs font-semibold text-white hover:bg-white/10">Book a guest discovery call</a>
-        <button type="button" onClick={() => setInquiry('contact')}>Contact the team</button>
-        <button type="button" onClick={() => setInquiry('sponsorship')}>Sponsor the show</button>
       </div>
       <form className="arc-form" onSubmit={submit}>
         <label className="arc-sr" htmlFor="arc-input">Message NightAI</label>

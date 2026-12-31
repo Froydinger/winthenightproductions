@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import { Rule, CyanRule } from "@/components/magazine/SectionDivider";
 import ScrollReveal from "@/components/ScrollReveal";
 import { NewsletterDialog } from "@/components/NewsletterSubscribe";
@@ -37,14 +37,14 @@ const About = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-24">
+      <main className="wtn-signal-page wtn-signal-about min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-24">
         <div className="fixed inset-0 z-0">
-          <AnimatedBackground />
+          <SignalBackdrop />
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 pb-12 md:pb-16 space-y-20">
           {/* Editorial Header */}
-          <div className="border-b border-[#1a1a1a] pb-10 space-y-6">
+          <div className="wtn-signal-heading border-b border-[#1a1a1a] pb-10 space-y-6">
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#00d9ff]">About Us</p>
             <div className="grid md:grid-cols-12 gap-8 items-start">
               <div className="md:col-span-7">

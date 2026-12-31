@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EpisodeAbout from "@/components/EpisodeAbout";
@@ -81,9 +81,9 @@ const ChapterPage = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
+      <main className="wtn-signal-page wtn-signal-chapter min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
         <div className="fixed inset-0 z-0">
-          <AnimatedBackground />
+          <SignalBackdrop />
         </div>
 
         <div className="relative z-10 max-w-[1400px] mx-auto px-6 py-12 space-y-10">

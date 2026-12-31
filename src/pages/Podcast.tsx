@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import logo from "@/assets/win-the-night-logo.png";
 import { useSubstackPodcast, type SubstackPodcastEpisode } from "@/hooks/use-substack-podcast";
 import "./podcast.css";
+import "@/components/signal-pages.css";
 
 const RSS = "https://www.spreaker.com/show/7775527/episodes/feed";
 const platforms = [
@@ -66,7 +67,7 @@ const Podcast = () => {
   return <>
     <Helmet><title>Listen to Win The Night™ Podcast | Spotify, Apple Podcasts & YouTube Music</title><meta name="description" content="Listen to Win The Night™ Podcast on Spotify, Apple Podcasts, YouTube Music or directly from the public audio feed. Real conversations about mental health, recovery and human connection."/><link rel="canonical" href="https://winthenight.org/podcast"/></Helmet>
     <Header/>
-    <main className="wtn-podcast wtn-podcast-A">
+    <main className="wtn-podcast wtn-podcast-A wtn-signal-page wtn-signal-podcast">
       <section className="pod-hero" aria-labelledby="pod-title" style={{backgroundImage:`linear-gradient(90deg,#03121cdc,transparent 80%),linear-gradient(0deg,#0d0d0d,transparent 32%),url(/lunar/relight-starfield-4k.webp)`}}>
         <div className="pod-stage"><div className="pod-moon"><LunarLogo /></div>
           <div className="pod-copy"><span className="pod-eyebrow">One Connection. One Story.</span><h1 id="pod-title" className="font-bebas">WIN THE NIGHT <span>PODCAST</span></h1><p>Real conversations about mental health, connection, and honest human experience.</p>

@@ -7,7 +7,7 @@ export default function LunarLogo(){
     const el=ref.current;if(!el)return;
     let disposed=false,cleanup:undefined|(()=>void);
     import(/* @vite-ignore */ String("/lunar/stars.js?v=depth3")).catch(()=>{});
-    import(/* @vite-ignore */ String("/lunar/moon.js?v=perf3")).then(({mount})=>{
+    import(/* @vite-ignore */ String("/lunar/moon.js?v=signalall")).then(({mount})=>{
       if(!disposed)cleanup=mount(el);
     }).catch(()=>{
       if(disposed)return;

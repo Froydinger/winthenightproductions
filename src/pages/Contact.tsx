@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import InquiryForm from "@/components/InquiryForm";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Mail, Clock, Mic, Handshake } from "lucide-react";
@@ -26,15 +26,15 @@ const Contact = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
+      <main className="wtn-signal-page wtn-signal-contact min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
         <div className="fixed inset-0 z-0">
-          <AnimatedBackground />
+          <SignalBackdrop />
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 py-12 space-y-12">
           
           {/* Header */}
-          <div className="text-center space-y-4">
+          <div className="wtn-signal-heading text-center space-y-4">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#00d9ff]">Contact Us</p>
             <h1 className="font-bebas text-5xl md:text-7xl tracking-wide text-white leading-none">
               GET IN <span className="text-[#00d9ff]">TOUCH</span>

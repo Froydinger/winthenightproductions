@@ -2,7 +2,7 @@ import { useLocation, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Ghost, Sparkles } from "lucide-react";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -31,10 +31,10 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
+    <div className="wtn-signal-page wtn-signal-notfound min-h-screen relative overflow-hidden">
       {/* Animated Background */}
       <div className="fixed inset-0 z-0">
-        <AnimatedBackground />
+        <SignalBackdrop />
       </div>
 
       {/* Header */}

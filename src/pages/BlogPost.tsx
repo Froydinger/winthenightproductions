@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { useSubstackFeed } from "@/hooks/use-substack-feed";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import SignalBackdrop from "@/components/SignalBackdrop";
 import { Calendar, User, MessageCircle, Heart, ExternalLink, ArrowLeft, Headphones } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Helmet } from "react-helmet";
@@ -58,9 +58,9 @@ const BlogPost = () => {
           <title>Loading... | Win The Night Blog</title>
         </Helmet>
         <Header />
-        <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
+        <main className="wtn-signal-page wtn-signal-article min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
           <div className="fixed inset-0 z-0">
-            <AnimatedBackground />
+            <SignalBackdrop />
           </div>
           <div className="relative z-10 max-w-4xl mx-auto px-6 py-12">
             <Skeleton className="h-6 w-24 bg-white/5 mb-8" />
@@ -90,9 +90,9 @@ const BlogPost = () => {
           <title>Post Not Found | Win The Night Blog</title>
         </Helmet>
         <Header />
-        <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
+        <main className="wtn-signal-page wtn-signal-article min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
           <div className="fixed inset-0 z-0">
-            <AnimatedBackground />
+            <SignalBackdrop />
           </div>
           <div className="relative z-10 max-w-xl mx-auto px-6 py-20 text-center space-y-6">
             <h1 className="font-bebas text-5xl text-red-500 tracking-wider">Post Not Found</h1>
@@ -122,9 +122,9 @@ const BlogPost = () => {
 
       <Header />
 
-      <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
+      <main className="wtn-signal-page wtn-signal-article min-h-screen bg-black text-white overflow-x-hidden font-sans relative pt-20">
         <div className="fixed inset-0 z-0">
-          <AnimatedBackground />
+          <SignalBackdrop />
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto px-6 py-12">

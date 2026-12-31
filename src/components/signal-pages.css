@@ -1,0 +1,52 @@
+/* Win The Night · Signal Room interior design system.
+   Scoped to approved public pages only: no home redesign, admin/backend or shared route changes. */
+.wtn-signal-page{--signal-bg:#080f19;--signal-card:#0b1b29;--signal-line:#294a60;--signal-muted:#afc3ce;--signal-cyan:#00d9ff;background:var(--signal-bg)!important;color:#eef7fc}
+.wtn-signal-backdrop{position:absolute;inset:0;background-image:linear-gradient(180deg,#04111c44,#07121de0 68%,#080f19),url('/lunar/relight-starfield-4k.webp');background-position:center top;background-size:cover;pointer-events:none;opacity:.64}
+.wtn-signal-page .wtn-signal-heading{position:relative;padding-bottom:clamp(23px,4vw,44px);margin-bottom:clamp(10px,2vw,25px);border-bottom:1px solid #284654}
+.wtn-signal-page .wtn-signal-heading::after{content:"";position:absolute;bottom:-1px;left:50%;width:62px;height:2px;background:#00d9ff;transform:translateX(-50%);box-shadow:0 0 14px #00d9ff66}
+.wtn-signal-about .wtn-signal-heading::after{left:0;transform:none}
+.wtn-signal-page h1.font-bebas{line-height:.96;letter-spacing:.035em;text-shadow:0 4px 20px #0007}
+.wtn-signal-page h2.font-bebas{letter-spacing:.045em}
+.wtn-signal-page :is(p,span,div)[class~="text-[#555]"],
+.wtn-signal-page :is(p,span,div)[class~="text-[#666]"],
+.wtn-signal-page :is(p,span,div)[class~="text-[#777]"],
+.wtn-signal-page :is(p,span,div)[class~="text-[#888]"],
+.wtn-signal-page :is(p,span,div)[class~="text-[#444]"]{color:var(--signal-muted)!important}
+.wtn-signal-page :is(a,button)[class~="text-[#555]"]{color:#b5c9d3!important}
+.wtn-signal-page :is(section,article,div,a,button)[class*="border"][class*="bg-[#0d0d0d]"]:not([class*="aspect-video"]),
+.wtn-signal-page :is(section,article,div,a,button)[class*="border"][class*="bg-[#050505]"]:not([class*="aspect-video"]){background:linear-gradient(130deg,#0e2434e8,#081520eb)!important;border-color:var(--signal-line)!important;border-radius:9px!important;box-shadow:0 10px 28px #0003}
+.wtn-signal-page :is(section,article,div)[class*="bg-[#0d0d0d]"]:not([class*="border"]):not([class*="aspect-video"]){background:#0b1825!important}
+.wtn-signal-page :is(section,article,div,a,button)[class*="border-[#1a1a1a]"]{border-color:#294453!important}
+.wtn-signal-page :is(section,article,div,a,button)[class*="border-[#2a2a2a]"]{border-color:#34566b!important}
+.wtn-signal-page button[class*="border-[#1a1a1a]"][class*="bg-black"]{background:#0e2030!important;border:1px solid #294453!important;border-radius:8px}
+.wtn-signal-page button[class*="border-[#1a1a1a]"][class*="bg-black"]:hover{background:#143548!important;border-color:#00d9ff!important}
+.wtn-signal-page :is(a,button)[class*="bg-[#00d9ff]"]{border-radius:6px}
+.wtn-signal-page :is(a,button,input,select,textarea):focus-visible{outline:2px solid #00d9ff;outline-offset:4px}
+.wtn-signal-page input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),.wtn-signal-page textarea,.wtn-signal-page select{background:#071622;color:#f0f8fc;border-color:#39566b;border-radius:7px}
+.wtn-signal-page :is(input,textarea)::placeholder{color:#91aab8}
+.wtn-signal-page input[type="range"]{accent-color:#00d9ff}
+.wtn-signal-page .wtn-signal-feature [class*="aspect-video"]{border:1px solid #38718b!important;border-radius:12px;box-shadow:0 22px 65px #0008}
+.wtn-signal-watch section[aria-label="Featured episode"]{background:linear-gradient(180deg,#0b2031aa,transparent)}
+.wtn-signal-watch section[class*="bg-[#0d0d0d]"]{background:linear-gradient(120deg,#0a1b2a,#081420)!important;border-top:1px solid #1b3444}
+.wtn-signal-chapter [class*="aspect-video"]{border-radius:9px;overflow:hidden}
+.wtn-signal-about section[id="intro-video"] [class*="aspect-video"]{border-radius:10px;overflow:hidden}
+.wtn-signal-blog article{border-radius:10px!important;overflow:hidden}
+.wtn-signal-blog article h2{color:#edf7fc}
+.wtn-signal-article .wtn-signal-backdrop,.wtn-signal-legal .wtn-signal-backdrop,.wtn-signal-privacy .wtn-signal-backdrop,.wtn-signal-terms .wtn-signal-backdrop{opacity:.24}
+.wtn-signal-article :is(p,li),.wtn-signal-privacy :is(p,li),.wtn-signal-terms :is(p,li){line-height:1.75}
+.wtn-signal-crisis .wtn-signal-backdrop{background-image:linear-gradient(180deg,#031c13ca,#08131be8 70%),url('/lunar/relight-starfield-4k.webp');opacity:.48}
+.wtn-signal-crisis :is(a,button,input,select,textarea):focus-visible{outline-color:#34d399}
+.wtn-signal-crisis .wtn-signal-heading::after{background:#34d399;box-shadow:0 0 12px #34d39955}
+.wtn-signal-podcast .pod-list{max-width:1400px;background:linear-gradient(180deg,#0a1927,#080f19);padding-top:42px}
+.wtn-signal-podcast .pod-feature{background:linear-gradient(125deg,#102c3f,#091b29);border-color:#365d74;box-shadow:0 14px 35px #0005}
+.wtn-signal-podcast .pod-episode{border-bottom-color:#294453}
+.wtn-signal-podcast .pod-platform{background:#0b2130ec;border-color:#3b6176;border-radius:8px}
+.wtn-signal-notfound{background:#080f19}
+@media(max-width:760px){
+ .wtn-signal-page .wtn-signal-heading{padding-bottom:24px;margin-bottom:8px}
+ .wtn-signal-page .wtn-signal-heading::after{width:44px}
+ .wtn-signal-page h1.font-bebas{letter-spacing:.02em;line-height:.98}
+ .wtn-signal-podcast .pod-list{padding-top:24px}
+ .wtn-signal-page :is(a,button){max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.wtn-signal-page .wtn-signal-backdrop{transform:none;animation:none}.wtn-signal-notfound .animate-float{animation:none!important}}

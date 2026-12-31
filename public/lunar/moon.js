@@ -81,9 +81,13 @@ function stage(wrapper) {
     void main(){vec2 p=vUv;float wave=sin(p.x*8.4+uTime*1.3+uPhase)*.085;
       float edge=pow(max(0.,sin(p.x*3.14159265)),1.35);
       float band=exp(-pow((p.y-.48-wave)/.18,2.0));
-      float border=smoothstep(0.0,.18,p.x)*(1.0-smoothstep(.82,1.0,p.x))*smoothstep(0.0,.20,p.y)*(1.0-smoothstep(.80,1.0,p.y));
-      float screenFeather=smoothstep(0.0,uEdgePx,gl_FragCoord.x)*smoothstep(0.0,uEdgePx,gl_FragCoord.y)*smoothstep(0.0,uEdgePx,uViewport.x-gl_FragCoord.x)*smoothstep(0.0,uEdgePx,uViewport.y-gl_FragCoord.y);
-      if(band*edge*border*screenFeather*uAlpha<.001)discard;
+      // Density is compactly supported in a soft ellipsoid strictly inside the mesh.
+      // There can be no nonzero rectangular-plane edge, even before viewport clipping.
+      vec2 radialUV=(p-vec2(.5,.49))/vec2(.46,.39);
+      float radial=length(radialUV);
+      float border=pow(max(0.0,1.0-smoothstep(.48,.94,radial)),2.0);
+      float screenFeather=pow(smoothstep(0.0,uEdgePx,gl_FragCoord.x)*smoothstep(0.0,uEdgePx,gl_FragCoord.y)*smoothstep(0.0,uEdgePx,uViewport.x-gl_FragCoord.x)*smoothstep(0.0,uEdgePx,uViewport.y-gl_FragCoord.y),1.6);
+      if(band*edge*border*screenFeather*uAlpha<.00003)discard;
       vec2 q=vec2(p.x*5.-uTime*.6+uPhase,p.y*6.+uTime*.25);
       float cloud=fbm(q+vec2(fbm(q*.7),fbm(q*.9+9.1))*1.8);
       float detail=smoothstep(.33,.76,cloud);
@@ -93,7 +97,7 @@ function stage(wrapper) {
   `;
   for(let i=0;i<3;i++){
     const material=new THREE.ShaderMaterial({vertexShader:mistVert,fragmentShader:mistFrag,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:{uTime:revealTime,uAlpha:revealAlpha,uViewport:mistViewport,uEdgePx:mistEdgePx,uPhase:{value:i*2.13}}});
-    const mist=new THREE.Mesh(new THREE.PlaneGeometry(8.7-i*.35,2.6+i*.24),material);mist.position.set((i-1)*.33,-2.1+i*.17,3.8+i*.11);mist.rotation.z=(i-1)*.045;mist.renderOrder=12+i;mistGroup.add(mist);
+    const mist=new THREE.Mesh(new THREE.PlaneGeometry(9.2-i*.35,3.3+i*.24),material);mist.position.set((i-1)*.33,-2.1+i*.17,3.8+i*.11);mist.rotation.z=(i-1)*.045;mist.renderOrder=12+i;mistGroup.add(mist);
   }
   const dustPositions=[],dustSizes=[];
   let seed=92731;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -104,7 +108,15 @@ function stage(wrapper) {
   // One sparse occasional orbit; no textures fetched and no additional WebGL context.
   const cometGroup=new THREE.Group();scene.add(cometGroup);cometGroup.visible=false;
   const cometN=32,cometPoints=Array.from({length:cometN},()=>new THREE.Vector3()),cometAlpha={value:0};
-  const orbitPoint=(a,target)=>target.set(4.22*Math.cos(a),1.72*Math.sin(a)+.23*Math.cos(a),3.86*Math.sin(a));
+  let orbitRadius=4.2,orbitDirection=1,orbitPass=0,trailArc=.56;
+  const orbitBack=new THREE.Vector3(0,0,-1),orbitSide=new THREE.Vector3(1,0,0);
+  function chooseOrbit(){
+    const k=++orbitPass,phase=(k*2.399963229728653)% (Math.PI*2),tilt=.20+.19*(.5+.5*Math.sin(k*1.713));
+    orbitBack.set(Math.sin(tilt)*Math.cos(phase),Math.sin(tilt)*Math.sin(phase),-Math.cos(tilt));
+    orbitSide.set(-Math.sin(phase),Math.cos(phase),0);orbitDirection=k%2?1:-1;
+    orbitRadius=4.12+.15*(.5+.5*Math.cos(k*1.371));trailArc=.50+.08*(.5+.5*Math.sin(k*2.21));
+  }
+  const orbitPoint=(a,target)=>target.copy(orbitBack).multiplyScalar(orbitRadius*Math.cos(a)).addScaledVector(orbitSide,orbitRadius*Math.sin(a));
   const makeTrail=(width,color,intensity)=>{
     const geom=new THREE.BufferGeometry(),pos=new Float32Array(cometN*6),uv=new Float32Array(cometN*4),index=[];
     for(let i=0;i<cometN;i++){uv.set([i/(cometN-1),0,i/(cometN-1),1],i*4);if(i<cometN-1){let k=i*2;index.push(k,k+1,k+2,k+1,k+3,k+2)}}
@@ -120,11 +132,16 @@ function stage(wrapper) {
   function updateComet(now,ready){
     if(reduced||!ready){cometStart=0;cometGroup.visible=false;nextCometAt=now+5500;return}
     if(nextCometAt===Infinity)nextCometAt=now+5500;
-    if(!cometStart&&now>=nextCometAt)cometStart=now;
+    if(!cometStart&&now>=nextCometAt){chooseOrbit();cometStart=now;}
     if(!cometStart)return;
-    const t=(now-cometStart)/2350;if(t>=1){cometStart=0;cometGroup.visible=false;nextCometAt=now+12500;return}
-    cometGroup.visible=true;const alpha=Math.min(1,t*8,(1-t)*8),a=-.15+Math.PI*2*t;cometAlpha.value=alpha;
-    for(let i=0;i<cometN;i++)orbitPoint(a-i/(cometN-1)*.97,cometPoints[i]);
+    const t=Math.min(1,(now-cometStart)/2350);
+    const a=orbitDirection*Math.PI*2*t;
+    for(let i=0;i<cometN;i++)orbitPoint(a-orbitDirection*i/(cometN-1)*trailArc,cometPoints[i]);
+    const hidden=cometPoints.every(p=>p.z<0&&Math.hypot(p.x,p.y)<3.0);
+    wrapper.dataset.cometPass=String(orbitPass);wrapper.dataset.cometHidden=String(hidden);
+    // Both the core and the complete trailing ribbon are deep behind the moon at t=1.
+    if(t>=1){cometStart=0;cometGroup.visible=false;nextCometAt=now+12500;return}
+    cometGroup.visible=true;const alpha=THREE.MathUtils.smoothstep(t,0,.06)*(1-THREE.MathUtils.smoothstep(t,.94,1));cometAlpha.value=alpha;
     cometCore.position.copy(cometPoints[0]);cometCore.material.opacity=alpha;cometGlow.position.copy(cometPoints[0]);cometGlow.material.opacity=alpha;
     for(const trail of trails){for(let i=0;i<cometN;i++){const p=cometPoints[i],prev=cometPoints[Math.max(0,i-1)],next=cometPoints[Math.min(cometN-1,i+1)],dx=next.x-prev.x,dy=next.y-prev.y,len=Math.hypot(dx,dy)||1,w=trail.width*Math.pow(1-i/(cometN-1),.8);const nx=-dy/len*w,ny=dx/len*w;trail.pos.set([p.x+nx,p.y+ny,p.z,p.x-nx,p.y-ny,p.z],i*6)}trail.geom.attributes.position.needsUpdate=true}
   }
@@ -178,7 +195,7 @@ function stage(wrapper) {
     let vw=w,vh=h,x=0,y=0;
     if(fullHeroViewport&&hero){const outer=hero.getBoundingClientRect(),inner=wrapper.getBoundingClientRect();vw=Math.max(1,hero.clientWidth);vh=Math.max(1,hero.clientHeight);x=outer.left-inner.left;y=outer.top-inner.top;}
     if(vw===view.w&&vh===view.h&&Math.abs(x-view.x)<.1&&Math.abs(y-view.y)<.1&&w===view.logoW&&h===view.logoH)return;
-    if(vw!==view.w||vh!==view.h){renderer.setSize(vw,vh,false);viewRevision++;scissorPrevious=null;mistViewport.value.set(renderer.domElement.width,renderer.domElement.height);mistEdgePx.value=Math.min(64,vw*.16)*(devicePixelRatio||1);}
+    if(vw!==view.w||vh!==view.h){renderer.setSize(vw,vh,false);viewRevision++;scissorPrevious=null;mistViewport.value.set(renderer.domElement.width,renderer.domElement.height);mistEdgePx.value=Math.min(110,vw*.24)*(devicePixelRatio||1);}
     view={w:vw,h:vh,x,y,logoW:w,logoH:h,startY:fullHeroViewport?(vh+y-h/2)*unit+2.35:4.1};
     if(fullHeroViewport){renderer.domElement.classList.add('wtn-hero-viewport');renderer.domElement.style.setProperty('--lunar-view-x',x+'px');renderer.domElement.style.setProperty('--lunar-view-y',y+'px');renderer.domElement.style.setProperty('--lunar-view-w',vw+'px');renderer.domElement.style.setProperty('--lunar-view-h',vh+'px');}else{renderer.domElement.classList.remove('wtn-hero-viewport')}
     const cx=w/2-x,cy=h/2-y;
