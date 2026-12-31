@@ -9,10 +9,11 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "prebuild": "node scripts/build-arc-context.mjs",
-    "prebuild:dev": "node scripts/build-arc-context.mjs",
+    "prebuild": "node scripts/build-lunar-assets.mjs && node scripts/build-arc-context.mjs",
+    "prebuild:dev": "node scripts/build-lunar-assets.mjs && node scripts/build-arc-context.mjs",
     "test:arc": "node scripts/build-arc-context.mjs && node --test scripts/test-arc-context.mjs",
-    "postbuild": "node scripts/build-route-pages.mjs"
+    "postbuild": "node scripts/build-route-pages.mjs",
+    "predev": "node scripts/build-lunar-assets.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

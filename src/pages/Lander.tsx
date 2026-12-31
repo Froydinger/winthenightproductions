@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import logoImage from "@/assets/win-the-night-logo.png";
+import LunarLogo from "@/components/LunarLogo";
 import skyBackground from "@/assets/lander/skybackground.png";
-import mountainsBack from "@/assets/lander/mountains-back.png";
-import mountainsFront from "@/assets/lander/mountains-front.png";
 import AwardCallout from "@/components/AwardCallout";
 import InviteCTA from "@/components/InviteCTA";
 import Header from "@/components/Header";
@@ -48,8 +47,6 @@ const Lander = () => {
   // Independent layer drift, kept subtle on narrow screens; oversized assets prevent blank bands.
   const logoY = useTransform(smoothProgress, [0, 1], [0, isMobile ? -18 : -100]);
   const skyY = useTransform(smoothProgress, [0, 1], [0, isMobile ? 30 : 105]);
-  const mountainBackY = useTransform(smoothProgress, [0, 1], [0, isMobile ? 20 : 75]);
-  const mountainFrontY = useTransform(smoothProgress, [0, 1], [0, isMobile ? 10 : 35]);
   const exploreSkyY = useTransform(smoothProgress, [0.35, 1], ["-8%", "8%"]);
   const textY = useTransform(smoothProgress, [0, 1], [0, isMobile ? -8 : -30]);
   const scrollHintOpacity = useTransform(smoothProgress, [0, 0.20], [1, 0]);
@@ -69,15 +66,13 @@ const Lander = () => {
         {/* ===== SECTION 1: SCROLL-DRIVEN EDITORIAL HERO ===== */}
         <section ref={containerRef} className="wtn-editorial-hero" aria-labelledby="wtn-hero-title">
           <div className="wtn-hero-scene" aria-hidden="true">
-            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: `url(${skyBackground})` }} />
+            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: "url(/lunar/relight-starfield.png)" }} />
             <div className="wtn-hero-tone" />
-            <motion.img className="wtn-hero-back" style={{ y: prefersReducedMotion ? 0 : mountainBackY }} src={mountainsBack} alt="" />
-            <motion.img className="wtn-hero-front" style={{ y: prefersReducedMotion ? 0 : mountainFrontY }} src={mountainsFront} alt="" />
             <div className="wtn-hero-shade" />
           </div>
           <div className="wtn-hero-stage">
             <motion.div className="wtn-hero-moon" style={{ y: prefersReducedMotion ? 0 : logoY }}>
-              <img src={logoImage} alt="Win The Night Moon Logo" loading="eager" width="1024" height="1024" />
+              <LunarLogo />
             </motion.div>
             <div className="wtn-hero-guest">
               <a href="/guest" className="wtn-hero-button wtn-hero-ghost">Be Our Guest</a>
@@ -262,7 +257,7 @@ const Lander = () => {
             className="absolute inset-x-0 -inset-y-12 pointer-events-none bg-cover bg-top brightness-[0.35] contrast-125 saturate-125 opacity-80"
             style={{
               y: prefersReducedMotion ? 0 : exploreSkyY,
-              backgroundImage: `url(${skyBackground})`,
+              backgroundImage: "url(/lunar/relight-starfield.png)",
             }}
             aria-hidden="true"
           />

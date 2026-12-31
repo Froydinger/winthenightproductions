@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
 import { ArrowUpRight, Play, Pause, Rss } from "lucide-react";
 import Header from "@/components/Header";
+import LunarLogo from "@/components/LunarLogo";
 import Footer from "@/components/Footer";
 import logo from "@/assets/win-the-night-logo.png";
 import sky from "@/assets/lander/skybackground.png";
@@ -68,7 +69,7 @@ const Podcast = () => {
     <Header/>
     <main className="wtn-podcast wtn-podcast-A">
       <section className="pod-hero" aria-labelledby="pod-title" style={{backgroundImage:`linear-gradient(90deg,#03121cdc,transparent 80%),linear-gradient(0deg,#0d0d0d,transparent 32%),url(${sky})`}}>
-        <div className="pod-stage"><img className="pod-moon" src={logo} width="1024" height="1024" alt="Win The Night Moon Logo"/>
+        <div className="pod-stage"><div className="pod-moon"><LunarLogo /></div>
           <div className="pod-copy"><span className="pod-eyebrow">One Connection. One Story.</span><h1 id="pod-title" className="font-bebas">WIN THE NIGHT <span>PODCAST</span></h1><p>Real conversations about mental health, connection, and honest human experience.</p>
             <div className="pod-platforms">{platforms.map(platform=><a href={platform.href} key={platform.name} target="_blank" rel="noopener noreferrer" aria-label={`Listen on ${platform.name}`} title={platform.name} className="pod-platform"><PlatformIcon name={platform.css}/><span><small>Listen on</small><b className="pod-platform-full">{platform.name}</b><b className="pod-platform-short" aria-hidden="true">{platform.short}</b></span><ArrowUpRight size={15}/></a>)}</div>
             <a className="pod-rss" href={RSS}><Rss size={14}/> RSS feed · Follow in any podcast app <ArrowUpRight size={12}/></a>
