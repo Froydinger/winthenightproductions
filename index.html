@@ -200,18 +200,18 @@
       <a href="/crisis-resources" class="wtn-startup-care">Need support? Care &amp; Crisis</a>
     </div>
     <style>
-      #wtn-startup{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(ellipse at 50% 45%,#082638 0%,#030d17 38%,#05070b 73%);color:#a9dbe9;display:grid;place-items:center;transition:opacity .18s ease}
-      #wtn-startup[hidden]{display:none}#wtn-startup.is-done{opacity:0;pointer-events:none}
+      #wtn-startup{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(ellipse at 50% 45%,#082638 0%,#030d17 38%,#05070b 73%);color:#a9dbe9;display:grid;place-items:center;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
+      #wtn-startup[hidden]{display:none}#wtn-startup.is-done{opacity:0;pointer-events:none}#wtn-startup.is-done .wtn-startup-content{transform:scale(1.035);opacity:.4}.wtn-startup-content{transition:transform .36s ease,opacity .36s ease}
       .wtn-startup-content{display:grid;justify-items:center;gap:16px}.wtn-startup-content img{width:clamp(130px,25vw,184px);height:auto;filter:drop-shadow(0 0 21px #1bbced46);animation:wtnStartupPulse 2.5s ease-in-out infinite}
       .wtn-startup-content span{font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.28em}.wtn-startup-content i{width:124px;height:2px;border-radius:4px;background:#163846;position:relative;overflow:hidden}.wtn-startup-content i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#55dcff,transparent);transform:translateX(-100%);animation:wtnStartupSignal 1.3s ease-in-out infinite}
       .wtn-startup-care{position:absolute;bottom:max(25px,env(safe-area-inset-bottom));color:#34d399;font:500 12px/1.4 system-ui;text-decoration:none;padding:10px}.wtn-startup-care:focus-visible{outline:2px solid #34d399}
       @keyframes wtnStartupPulse{50%{filter:drop-shadow(0 0 30px #1bbced76)}}@keyframes wtnStartupSignal{to{transform:translateX(100%)}}
-      @media(prefers-reduced-motion:reduce){#wtn-startup{transition:none}.wtn-startup-content img,.wtn-startup-content i::after{animation:none;transform:none}}
+      @media(prefers-reduced-motion:reduce){#wtn-startup,.wtn-startup-content{transition:none}.wtn-startup-content img,.wtn-startup-content i::after{animation:none;transform:none}}
     </style>
     <script>
     (()=>{const overlay=document.getElementById("wtn-startup"),root=document.getElementById("root"),isMoon=["/","/podcast","/podcast/"].includes(location.pathname);if(!overlay||!root)return;overlay.hidden=false;
       const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      let done=false;function finish(){if(done)return;done=true;root.inert=false;overlay.classList.add("is-done");setTimeout(()=>overlay.remove(),220)}
+      let done=false;function finish(){if(done)return;done=true;root.inert=false;overlay.classList.add("is-done");setTimeout(()=>overlay.remove(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:390)}
       const readyRoot=new Promise(resolve=>{if(root.childElementCount)return resolve();const o=new MutationObserver(()=>{if(root.childElementCount){o.disconnect();resolve()}});o.observe(root,{childList:true});setTimeout(()=>{o.disconnect();resolve()},20000)});
       const moonReady=new Promise(resolve=>{if(!isMoon)return resolve();const check=()=>{const moon=root.querySelector(".wtn-lunar-canvas");if(moon&&moon.getAttribute("aria-busy")==="false"){o.disconnect();resolve()}};const o=new MutationObserver(check);o.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-busy"]});check();setTimeout(()=>{o.disconnect();resolve()},22000)});
       const critical=async()=>{await readyRoot;await nextPaint();const fonts=document.fonts?.ready||Promise.resolve();const bg=new Image();const pic=isMoon?new Promise(resolve=>{bg.onload=bg.onerror=resolve;bg.src="/lunar/relight-starfield-4k.webp";if(bg.complete)resolve()}):Promise.resolve();await Promise.all([Promise.race([fonts,delay(3500)]),Promise.race([pic,delay(6000)]),moonReady]);await nextPaint();finish()};
