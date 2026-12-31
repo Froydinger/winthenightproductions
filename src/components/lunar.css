@@ -96,3 +96,8 @@
 /* The approved precise 4K sky is stationary: no extra scrolling canvas or oversized paint layer. */
 .wtn-editorial-hero .wtn-hero-sky{inset:0!important;background-size:cover!important;transform:none!important;animation:none!important;will-change:auto!important}
 .wtn-hero-scene>.wtn-star-twinkle{display:none!important}
+
+/* The interactive hero is decorative navigation, never selectable page copy.
+   Restrict this to the two lunar hero sections; all body text stays selectable. */
+.wtn-editorial-hero,.wtn-editorial-hero *,.pod-hero,.pod-hero *{-webkit-user-select:none;user-select:none}
+.wtn-editorial-hero img,.pod-hero img,.wtn-3d-wrap canvas{-webkit-user-drag:none;user-drag:none}

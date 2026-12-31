@@ -140,12 +140,12 @@ const Footer = () => {
           <p>
             © {currentYear} Win The Night™ ·{" "}
             <a
-              href="https://froydinger.design/"
+              href="https://jakes.chat/"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-white transition-colors duration-200"
             >
-              Powered by FDS™
+              Site by Jake
             </a>
           </p>
           <p>A mental health community built on real conversations.</p>

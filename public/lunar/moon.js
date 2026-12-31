@@ -151,7 +151,7 @@ function stage(wrapper) {
   renderer.domElement.setAttribute('aria-hidden','true');wrapper.append(renderer.domElement);
   // The approved relight is calibrated on the real lunar relief and actual glyph geometry.
   let yaw=0,pitch=0,targetYaw=0,targetPitch=0,held=false,lastX=0,lastY=0,lastTouch=performance.now(),visible=true,disposed=false,idleYaw=0,idlePitch=0;
-  let startX=0,startY=0,dragged=false,suppressClick=false,returnAt=Infinity,motion=null,interacted=false;
+  let startX=0,startY=0,dragged=false,suppressClick=false,returnAt=Infinity,motion=null,interacted=false,heldPointerId=null;
   const tau=Math.PI*2, nearestFront=a=>Math.round(a/tau)*tau;
   const startMotion=(kind,now=performance.now())=>{
     if(reduced){yaw=targetYaw=0;pitch=targetPitch=0;motion=null;returnAt=Infinity;needsFrame=true;return;}
@@ -163,24 +163,48 @@ function stage(wrapper) {
   const reset=()=>{startMotion('return')};
   const onReset=()=>reset();document.addEventListener('wtn-reset',onReset);
   const adjust=(dx,dy)=>{targetYaw+=dx*.009;targetPitch+=dy*.007;lastTouch=performance.now();interacted=true;needsFrame=true;};
+  // Prevent accidental WebKit text/image selection without disabling native
+  // mobile vertical scrolling or normal links outside the interactive moon.
+  on('selectstart',e=>e.preventDefault());
+  on('dragstart',e=>e.preventDefault());
   on('pointerdown',e=>{
-    if((e.pointerType==='mouse'&&e.button!==0)||held)return;
+    if((e.pointerType==='mouse'&&e.button!==0)||held||e.isPrimary===false)return;
+    if(e.pointerType!=='touch'){
+      if(e.cancelable)e.preventDefault();
+      wrapper.focus({preventScroll:true});
+    }
+    const selection=window.getSelection?.();
+    if(selection&&!selection.isCollapsed){
+      const area=wrapper.closest('.wtn-editorial-hero,.pod-hero');
+      if(area&&(area.contains(selection.anchorNode)||area.contains(selection.focusNode)))selection.removeAllRanges();
+    }
     if(!motion){yaw+=idleYaw;pitch+=idlePitch;idleYaw=idlePitch=0;targetYaw=yaw;targetPitch=pitch;}
-    held=true;dragged=false;suppressClick=false;startX=lastX=e.clientX;startY=lastY=e.clientY;returnAt=Infinity;lastTouch=performance.now();wrapper.setPointerCapture(e.pointerId);
+    held=true;heldPointerId=e.pointerId;dragged=false;suppressClick=false;startX=lastX=e.clientX;startY=lastY=e.clientY;returnAt=Infinity;lastTouch=performance.now();
+    try{wrapper.setPointerCapture(e.pointerId)}catch{}
   });
   on('pointermove',e=>{
-    if(!held)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    if(!held||e.pointerId!==heldPointerId)return;
+    if(e.pointerType!=='touch'&&e.cancelable)e.preventDefault();
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
     if(!dragged&&Math.hypot(e.clientX-startX,e.clientY-startY)>6){dragged=true;motion=null;yaw+=idleYaw;pitch+=idlePitch;idleYaw=idlePitch=0;targetYaw=yaw;targetPitch=pitch;adjust(e.clientX-startX,e.clientY-startY)}
     else if(dragged)adjust(dx,dy);
     lastX=e.clientX;lastY=e.clientY;
   });
   const release=(e,cancelled=false)=>{
-    if(!held)return;held=false;lastTouch=performance.now();
+    if(!held||(e?.pointerId!=null&&e.pointerId!==heldPointerId))return;
+    const id=heldPointerId;held=false;heldPointerId=null;lastTouch=performance.now();
+    try{if(id!=null&&wrapper.hasPointerCapture(id))wrapper.releasePointerCapture(id)}catch{}
     if(dragged){suppressClick=true;returnAt=reduced?Infinity:lastTouch+900;needsFrame=true;return}
     if(!cancelled&&!motion){suppressClick=true;startMotion('spin',lastTouch)}
     else if(!motion&&!reduced){suppressClick=cancelled;returnAt=lastTouch+900;}
+    if(cancelled)suppressClick=true;
   };
   on('pointerup',e=>release(e));on('pointercancel',e=>release(e,true));on('lostpointercapture',e=>release(e,true));
+  // Fallback for old WebKit capture failures and interruption when leaving the tab.
+  window.addEventListener('pointerup',e=>release(e),{signal:listeners.signal});
+  window.addEventListener('pointercancel',e=>release(e,true),{signal:listeners.signal});
+  window.addEventListener('blur',e=>release(e,true),{signal:listeners.signal});
+  document.addEventListener('visibilitychange',e=>{if(document.hidden)release(e,true)},{signal:listeners.signal});
   on('click',e=>{if(suppressClick){suppressClick=false;return}if(!motion&&!dragged)startMotion('spin');});
   on('keydown',e=>{
     if(e.key==='Home'){e.preventDefault();reset();return}
