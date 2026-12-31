@@ -218,7 +218,7 @@ function stage(wrapper) {
       lunarMesh.material.customProgramCacheKey=()=> 'wtn-relight-v7-glyph-mask';
     }wrapper.dataset.model='actual-lroc-lola-glyphs';resize();
     let hasEntered=false,entranceElapsed=0,entranceDone=reduced;
-    let entranceYaw=0,entranceInterrupted=false;
+    let entranceYaw=0,entrancePitch=0,entranceInterrupted=false;
     const projectedCenter=new THREE.Vector3(),worldCenter=new THREE.Vector3(),projectedEdge=new THREE.Vector3(),horizontalAxis=new THREE.Vector3(1,0,0);
     const sphereCenter=new THREE.Vector3();let sphereRadius=3.2;
     if(lunarMesh){lunarMesh.geometry.computeBoundingSphere();sphereCenter.copy(lunarMesh.geometry.boundingSphere.center);sphereRadius=lunarMesh.geometry.boundingSphere.radius;}
@@ -233,22 +233,28 @@ function stage(wrapper) {
       const dt=lastFrame?Math.min(100,now-lastFrame):16;lastFrame=now;needsFrame=false;
       if(!entranceDone&&!entranceInterrupted&&(held||interacted)){
         // Hand off the visible angle to the drag/click while the camera finishes its smooth ascent.
-        yaw+=entranceYaw;targetYaw+=entranceYaw;
+        yaw+=entranceYaw;targetYaw+=entranceYaw;pitch+=entrancePitch;targetPitch+=entrancePitch;
         if(motion){motion.fromYaw+=entranceYaw}
-        entranceYaw=0;entranceInterrupted=true;
+        entranceYaw=entrancePitch=0;entranceInterrupted=true;
       }
       if(!entranceDone){
-        layoutViewport();entranceElapsed=Math.min(336,entranceElapsed+Math.min(dt,64));
-        const t=entranceElapsed/336;
-        const u=Math.min(1,t/.80);
-        const springY=t<.80?view.startY*Math.pow(1-u,2.65):-.18*Math.pow(Math.sin(Math.PI*(t-.80)/.20),2);
+        layoutViewport();entranceElapsed=Math.min(850,entranceElapsed+Math.min(dt,64));
+        const t=entranceElapsed/850;
+        const u=Math.min(1,t/.76);
+        const smooth5=x=>x*x*x*(10+x*(-15+6*x));
+        const springY=t<.76?view.startY*(1-smooth5(u)):-.25*Math.pow(Math.sin(Math.PI*(t-.76)/.24),2);
         const anticipatoryOrbit=.11*Math.sin(Math.PI*t);
-        if(!entranceInterrupted)entranceYaw=-Math.PI*1.20*(1-(t*t*(3-2*t)));
+        if(!entranceInterrupted){
+          const r=Math.min(1,t/.86),v=Math.max(0,(t-.86)/.14);
+          // The final tangent is the exact initial tangent of the breathing idle below.
+          entranceYaw=t<.86?-Math.PI*1.20*(1-smooth5(r)):.036*Math.pow(Math.sin(Math.PI*v),2)+.0052836*v*v*(1-v);
+          entrancePitch=t<.86?0:-.00134946*v*v*(1-v);
+        }
         camera.position.set(anticipatoryOrbit,springY,14);camera.lookAt(anticipatoryOrbit,springY,.7);camera.updateMatrixWorld(true);
         revealTime.value=t*1.7;
         revealAlpha.value=Math.min(1,t*7)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
         mistGroup.visible=t<1;
-        if(t>=1){entranceDone=true;entranceYaw=0;lastTouch=now;wideEntrance=false;layoutViewport();camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
+        if(t>=1){entranceDone=true;entranceYaw=entrancePitch=0;lastTouch=now;wideEntrance=false;layoutViewport();camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
       }else{wrapper.dataset.entrance='complete'}
       if(!held&&!motion&&now>=returnAt)startMotion('return',now);
       if(motion){
@@ -271,22 +277,23 @@ function stage(wrapper) {
         yaw=THREE.MathUtils.lerp(motion.fromYaw,motion.endYaw,progress);
         pitch=THREE.MathUtils.lerp(motion.fromPitch,motion.endPitch,Math.min(1,Math.max(0,progress)))+tilt;
         targetYaw=yaw;targetPitch=pitch;
-        if(t>=1){yaw=targetYaw=0;pitch=targetPitch=0;motion=null}
+        if(t>=1){yaw=targetYaw=0;pitch=targetPitch=0;motion=null;lastTouch=now}
       }else{
         const ease=reduced?1:1-Math.exp(-dt/95);
         yaw+=(targetYaw-yaw)*ease;pitch+=(targetPitch-pitch)*ease;
       }
-      const idleActive=entranceDone&&!reduced&&!held&&!motion&&now<returnAt&&returnAt===Infinity&&now-lastTouch>2600;
-      const age=Math.max(0,now-lastTouch-2600),fade=THREE.MathUtils.smoothstep(age,0,1500);
-      idleYaw=idleActive?fade*.060*Math.sin(age*.00074):0;
-      idlePitch=idleActive?fade*.021*Math.sin(age*.00054):0;
+      const idleActive=entranceDone&&!reduced&&!held&&!motion&&returnAt===Infinity;
+      const age=Math.max(0,now-lastTouch);
+      // Immediate lively drift; no artificial pause at the front.
+      idleYaw=idleActive?-.060*Math.sin(age*.00074):0;
+      idlePitch=idleActive?.021*Math.sin(age*.00054):0;
       const idle=idleYaw;
       wrapper.dataset.motion=motion?.kind|| (held&&dragged?'drag':'rest');
-      root.rotation.set(pitch+idlePitch,yaw+idle+entranceYaw,0);root.updateMatrixWorld(true);inverseLogoRoot.copy(root.matrixWorld).invert();
+      root.rotation.set(pitch+idlePitch+entrancePitch,yaw+idle+entranceYaw,0);root.updateMatrixWorld(true);inverseLogoRoot.copy(root.matrixWorld).invert();
       // Letter spill follows the visible front-facing lockup and fades naturally on rotation.
-      frontSpill.value=Math.max(0,Math.cos(yaw+idle+entranceYaw)*Math.cos(pitch+idlePitch));
+      frontSpill.value=Math.max(0,Math.cos(yaw+idle+entranceYaw)*Math.cos(pitch+idlePitch+entrancePitch));
       camera.zoom=1;camera.updateProjectionMatrix();
-      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/336);wrapper.dataset.entranceViewport=wideEntrance?'hero':'logo';
+      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/850);wrapper.dataset.entranceViewport=wideEntrance?'hero':'logo';wrapper.dataset.idleYaw=String(idleYaw);wrapper.dataset.idlePitch=String(idlePitch);
       // Track the real lunar mesh's projected center and radius, independent of the lockup.
       if(lunarMesh){
         worldCenter.copy(sphereCenter).applyMatrix4(lunarMesh.matrixWorld);
@@ -297,7 +304,7 @@ function stage(wrapper) {
         const py=view.y+(1-projectedCenter.y)*view.h*.5;
         const diameter=Math.abs(projectedEdge.x-projectedCenter.x)*view.w/.85;
         wrapper.style.setProperty('--halo-x',px+'px');wrapper.style.setProperty('--halo-y',py+'px');wrapper.style.setProperty('--halo-size',diameter+'px');
-        wrapper.style.setProperty('--halo-breathe',reduced?'1':String((.96+.04*Math.sin(now*.00095))*(entranceDone?1:THREE.MathUtils.smoothstep(entranceElapsed,80,270))));
+        wrapper.style.setProperty('--halo-breathe',reduced?'1':String((.96+.04*Math.sin(now*.00095))*(entranceDone?1:THREE.MathUtils.smoothstep(entranceElapsed,200,680))));
       }
       renderer.render(scene,camera);
       // Start the rise only after the actual GPU frame has painted.
