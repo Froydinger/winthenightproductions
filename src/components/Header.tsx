@@ -2,14 +2,10 @@ import { useState, useEffect, useRef } from "react";
 import {
   Menu,
   Home,
-  PlayCircle,
   Users,
   UserPlus,
   Info,
-  Mail,
-  Heart,
   LifeBuoy,
-  BookOpen,
   Music,
   Youtube,
 } from "lucide-react";
@@ -17,7 +13,6 @@ import logo from "@/assets/win-the-night-logo.png";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useLocation } from "react-router-dom";
 import { useAudio } from "@/context/AudioContext";
-import { NewsletterDialog } from "@/components/NewsletterSubscribe";
 
 const Header = () => {
   const [logoVisible, setLogoVisible] = useState(false);
@@ -47,16 +42,28 @@ const Header = () => {
 
   const pageLinks = [
     { label: "Home", href: "/", icon: Home },
-    { label: "Blog", href: "/blog", icon: BookOpen },
-    { label: "Watch", href: "/watch", icon: PlayCircle },
     { label: "Podcast", href: "/podcast", icon: Music },
     { label: "Community", href: "/updates", icon: Users },
     { label: "Be Our Guest", href: "/guest", icon: UserPlus },
-    { label: "About", href: "/about", icon: Info },
-    { label: "Contact", href: "/contact", icon: Mail },
-    { label: "Support Us", href: "/support", icon: Heart },
+    { label: "About Win The Night", href: "/about", icon: Info },
     { label: "Care & Crisis", href: "/crisis-resources", icon: LifeBuoy },
     { label: "Legal", href: "/legal", icon: Info },
+  ];
+
+  const primaryLinks = [
+    { label: "Podcast", href: "/podcast", emphasis: "podcast" },
+    { label: "Guest", href: "/guest" },
+    { label: "Care", href: "/crisis-resources", emphasis: "care" },
+    { label: "About", href: "/about" },
+  ];
+
+  const desktopLinks = [
+    { label: "Podcast", href: "/podcast", emphasis: "podcast" },
+    { label: "Blog", href: "/blog" },
+    { label: "Community", href: "/updates" },
+    { label: "About", href: "/about" },
+    { label: "Support Us", href: "/support" },
+    { label: "Care & Crisis", href: "/crisis-resources", emphasis: "care" },
   ];
 
   const sectionAnchors = [
@@ -87,51 +94,31 @@ const Header = () => {
           </div>
         </a>
 
-        {/* Mobile Navigation */}
-        <nav className="flex xl:hidden items-center gap-1 mr-auto ml-2 sm:ml-4 min-w-0">
-          <a
-            href="/watch"
-            className="px-2.5 py-1.5 text-xs font-bold text-[#00d9ff] hover:text-[#7dd7ff] transition-colors duration-200 rounded-md hover:bg-[#00d9ff]/10 drop-shadow-[0_0_6px_rgba(0,217,255,0.6)] uppercase tracking-wider whitespace-nowrap"
-          >
-            Watch
-          </a>
-          <a
-            href="/about"
-            className="hidden min-[390px]:inline-flex px-2.5 py-1.5 text-xs font-medium text-foreground/70 hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap"
-          >
-            About
-          </a>
-          <a
-            href="/crisis-resources"
-            className="px-2.5 py-1.5 text-xs font-bold text-[#10b981] hover:text-[#34d399] transition-colors duration-200 rounded-md hover:bg-[#10b981]/10 drop-shadow-[0_0_6px_rgba(16,185,129,0.6)] uppercase tracking-wider whitespace-nowrap"
-          >
-            Care
-          </a>
+        {/* Compact mobile and desktop primary navigation */}
+        <nav aria-label="Primary navigation" className="flex xl:hidden items-center gap-0.5 min-[390px]:gap-1 mr-auto ml-1 sm:ml-4 min-w-0 flex-nowrap">
+          {primaryLinks.map(({ label, href, emphasis }) => (
+            <a
+              key={href}
+              href={href}
+              aria-current={location.pathname === href ? "page" : undefined}
+              className={`px-1 min-[390px]:px-2 xl:px-3 py-1.5 text-[10px] min-[390px]:text-xs font-medium transition-colors duration-200 rounded-md uppercase tracking-wider whitespace-nowrap ${emphasis === "podcast" ? "font-bold text-[#00d9ff] hover:text-[#7dd7ff] hover:bg-[#00d9ff]/10 drop-shadow-[0_0_6px_rgba(0,217,255,0.6)]" : emphasis === "care" ? "font-bold text-[#10b981] hover:text-[#34d399] hover:bg-[#10b981]/10 drop-shadow-[0_0_6px_rgba(16,185,129,0.6)]" : "text-muted-foreground hover:text-white hover:bg-white/5"}`}
+            >
+              {label}
+            </a>
+          ))}
         </nav>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden xl:flex items-center gap-1 mr-auto ml-6 min-w-0 flex-nowrap overflow-hidden">
-          <a href="/blog" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
-            Blog
-          </a>
-          <a href="/watch" className="px-3 py-1.5 text-xs font-bold text-[#00d9ff] hover:text-[#7dd7ff] transition-colors duration-200 rounded-md hover:bg-[#00d9ff]/10 drop-shadow-[0_0_8px_rgba(0,217,255,0.6)] uppercase tracking-wider whitespace-nowrap">
-            Watch
-          </a>
-          <a href="/podcast" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
-            Podcast
-          </a>
-          <a href="/updates" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
-            Community
-          </a>
-          <a href="/about" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
-            About
-          </a>
-          <a href="/support" className="px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-white transition-colors duration-200 rounded-md hover:bg-white/5 uppercase tracking-wider whitespace-nowrap">
-            Support Us
-          </a>
-          <a href="/crisis-resources" className="px-3 py-1.5 text-xs font-bold text-[#10b981] hover:text-[#34d399] transition-colors duration-200 rounded-md hover:bg-[#10b981]/10 drop-shadow-[0_0_8px_rgba(16,185,129,0.6)] uppercase tracking-wider whitespace-nowrap">
-            Care &amp; Crisis
-          </a>
+        <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-1 mr-auto ml-6 min-w-0 flex-nowrap">
+          {desktopLinks.map(({ label, href, emphasis }) => (
+            <a
+              key={href}
+              href={href}
+              aria-current={location.pathname === href ? "page" : undefined}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors duration-200 rounded-md uppercase tracking-wider whitespace-nowrap ${emphasis === "podcast" ? "font-bold text-[#00d9ff] hover:text-[#7dd7ff] hover:bg-[#00d9ff]/10 drop-shadow-[0_0_6px_rgba(0,217,255,0.6)]" : emphasis === "care" ? "font-bold text-[#10b981] hover:text-[#34d399] hover:bg-[#10b981]/10 drop-shadow-[0_0_6px_rgba(16,185,129,0.6)]" : "text-muted-foreground hover:text-white hover:bg-white/5"}`}
+            >
+              {label}
+            </a>
+          ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -184,7 +171,7 @@ const Header = () => {
                 <nav className="flex flex-col gap-4">
                   <div>
                     <h3 className="text-xs font-semibold text-[#00d9ff] uppercase tracking-wider px-4 mb-3">Pages</h3>
-                    <div className="grid grid-cols-2 gap-2 px-2">
+                    <div className="grid grid-cols-1 gap-2 px-2" aria-label="Pages">
                       {pageLinks.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -192,10 +179,10 @@ const Header = () => {
                             key={item.label}
                             href={item.href}
                             onClick={() => setIsOpen(false)}
-                            className="flex flex-col items-center justify-center gap-2 p-3 rounded-lg border border-[#1a1a1a] bg-[#0d0d0d] hover:bg-[#00d9ff]/20 hover:border-[#00d9ff]/50 hover:text-[#00d9ff] text-foreground transition-all duration-300 group"
+                            className="flex w-full items-center gap-3 px-4 py-3 rounded-lg border border-[#1a1a1a] bg-[#0d0d0d] hover:bg-[#00d9ff]/20 hover:border-[#00d9ff]/50 hover:text-[#00d9ff] text-foreground transition-all duration-300 group"
                           >
-                            <Icon className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                            <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
+                            <Icon className="h-5 w-5 shrink-0 group-hover:scale-110 transition-transform" />
+                            <span className="text-xs font-medium text-left leading-tight">{item.label}</span>
                           </a>
                         );
                       })}
