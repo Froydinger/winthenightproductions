@@ -40,10 +40,10 @@ export const defaultSiteSettings: SiteSettings = {
   watch_latest_button_link: "/watch/chapter-9",
   cta_featured_video_id: "765UBZfeylw",
   about_intro_video_id: "cIHJZUOIPco",
-  about_featured_video_id: "UL_ayxMAFqM",
-  about_featured_title: "Get a Taste of What We Do",
+  about_featured_video_id: "0Y5sYvZVF6E",
+  about_featured_title: "Navigating Poverty & PTSD: What Is Resilience?",
   about_featured_description:
-    "If you get some time to throw this on in the background, it's one of our favorite episodes—a conversation between Josh and his friend, Brandon.",
+    "In Episode 66, the first part of Curley Lawson’s story, Josh talks with the licensed therapist and retired Air Force veteran about growing up in poverty, military service, PTSD, and what resilience means to him.",
   about_jake_bio: "Runs the socials, Substack, and YouTube channel.",
   about_josh_bio: "Podcast host offering creative and collaborative insights.",
   chatbot_system_prompt: "",
@@ -61,12 +61,31 @@ export const defaultSiteSettings: SiteSettings = {
   event_cta_button_text: "RSVP on invite.social",
 };
 
+// Migrate only the previously shipped Featured Watch defaults, including a saved
+// legacy defaults snapshot. Any later/custom featured selection remains editable.
+export function resolveSiteSettings(input: Partial<SiteSettings> = {}): SiteSettings {
+  const settings = { ...defaultSiteSettings, ...input };
+  const legacyId = "UL_ayxMAFqM";
+  const legacyTitle = "Get a Taste of What We Do";
+  const legacyDescription = "If you get some time to throw this on in the background, it's one of our favorite episodes—a conversation between Josh and his friend, Brandon.";
+  if (input.about_featured_video_id === legacyId &&
+      (!input.about_featured_title || input.about_featured_title === legacyTitle) &&
+      (!input.about_featured_description || input.about_featured_description === legacyDescription)) {
+    return { ...settings,
+      about_featured_video_id: defaultSiteSettings.about_featured_video_id,
+      about_featured_title: defaultSiteSettings.about_featured_title,
+      about_featured_description: defaultSiteSettings.about_featured_description,
+    };
+  }
+  return settings;
+}
+
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
     const response = await fetch("/.netlify/functions/site-settings");
     if (!response.ok) return defaultSiteSettings;
     const data = await response.json();
-    return { ...defaultSiteSettings, ...(data.settings || {}) };
+    return resolveSiteSettings(data.settings || {});
   } catch {
     return defaultSiteSettings;
   }

@@ -1,6 +1,6 @@
 import type { Handler, HandlerEvent } from '@netlify/functions';
 import { readStoredPublicSettings } from '../lib/public-settings.ts';
-import { defaultSiteSettings, type SiteSettings } from '../../src/lib/site-settings.ts';
+import { defaultSiteSettings, resolveSiteSettings, type SiteSettings } from '../../src/lib/site-settings.ts';
 import { buildAnswerContext, needsResources, urgentRisk, resourceLink, safetyFallback } from '../lib/arc-context.ts';
 
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -14,7 +14,7 @@ Keep most replies concise, but use enough detail to answer the question. If the 
 async function readSettings(event: HandlerEvent): Promise<SiteSettings & { arcSettingsSource: 'live' | 'defaults'; arcSettingsConsistency?: 'strong' | 'eventual' }> {
   try {
     const { stored, consistency } = await readStoredPublicSettings(event);
-    return { ...defaultSiteSettings, ...((stored || {}) as Partial<SiteSettings>), arcSettingsSource: 'live', arcSettingsConsistency: consistency };
+    return { ...resolveSiteSettings((stored || {}) as Partial<SiteSettings>), arcSettingsSource: 'live', arcSettingsConsistency: consistency };
   } catch { return { ...defaultSiteSettings, arcSettingsSource: 'defaults' }; }
 }
 function responseText(data: { output_text?: string; output?: { content?: { type?: string; text?: string }[] }[] }) {

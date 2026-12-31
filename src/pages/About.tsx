@@ -217,10 +217,10 @@ const About = () => {
               <div className="space-y-4">
                 <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#00d9ff]">Featured Watch</p>
                 <h2 className="font-bebas text-4xl sm:text-5xl tracking-wider text-white leading-none">
-                {settings.about_featured_title || "Featured Episode"}
+                {settings.about_featured_title || "Navigating Poverty & PTSD: What Is Resilience?"}
               </h2>
                 <p className="text-sm text-[#777] leading-relaxed font-sans">
-                {settings.about_featured_description || "If you get some time to throw this on in the background, it's one of our favorite episodes—a conversation between Josh and his friend, Brandon."}
+                {settings.about_featured_description || "In Episode 66, the first part of Curley Lawson’s story, Josh talks with the licensed therapist and retired Air Force veteran about growing up in poverty, military service, PTSD, and what resilience means to him."}
               </p>
               </div>
               <a href="/watch" className="inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00d9ff] hover:gap-3 transition-all">
@@ -234,7 +234,7 @@ const About = () => {
                 <iframe
                   className="w-full h-full"
                   src={`https://www.youtube.com/embed/${settings.about_featured_video_id}`}
-                  title="Featured Episode"
+                  title={`Featured Watch: ${settings.about_featured_title || defaultSiteSettings.about_featured_title}`}
                   frameBorder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerPolicy="strict-origin-when-cross-origin"

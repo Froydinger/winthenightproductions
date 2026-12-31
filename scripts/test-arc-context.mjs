@@ -1,3 +1,4 @@
+import { resolveSiteSettings } from "../src/lib/site-settings.ts";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -149,4 +150,15 @@ test('legacy Blobs bridge falls back only for unsupported strong reads, not auth
   const result=await readStoredPublicSettings(legacy,()=>({get:async(key,options)=>{calls.push(options); if(options.consistency==='strong'){const e=new Error('unsupported');e.name='BlobsConsistencyError';throw e;} return {about_jake_bio:'Current stored bio'};}}));
   assert.equal(result.consistency,'eventual');assert.equal(result.stored.about_jake_bio,'Current stored bio');assert.equal(calls.length,2);
   await assert.rejects(readStoredPublicSettings(legacy,()=>({get:async()=>{throw new Error('network unavailable');}})),/network unavailable/);
+});
+
+test("Featured Watch migrates only the exact legacy default settings to Curley’s Part 1", () => {
+  const legacy = {about_featured_video_id: "UL_ayxMAFqM", about_featured_title: "Get a Taste of What We Do", about_featured_description: "If you get some time to throw this on in the background, it's one of our favorite episodes—a conversation between Josh and his friend, Brandon.", about_jake_bio: "Custom bio"};
+  const current = resolveSiteSettings(legacy);
+  assert.equal(current.about_featured_video_id, "0Y5sYvZVF6E");
+  assert.equal(current.about_featured_title, "Navigating Poverty & PTSD: What Is Resilience?");
+  assert.match(current.about_featured_description,/Episode 66.*first part of Curley Lawson/);
+  assert.equal(current.about_jake_bio,"Custom bio");
+  assert.equal(resolveSiteSettings({about_featured_video_id:"customVideo",about_featured_title:"Custom"}).about_featured_video_id,"customVideo");
+  assert.equal(resolveSiteSettings({...legacy,about_featured_title:"Custom Brandon title"}).about_featured_video_id,"UL_ayxMAFqM");
 });

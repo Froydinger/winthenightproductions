@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { connectLambda, getStore } from "@netlify/blobs";
 import { readStoredPublicSettings } from "../lib/public-settings.ts";
-import { defaultSiteSettings, type SiteSettings } from "../../src/lib/site-settings";
+import { defaultSiteSettings, resolveSiteSettings, type SiteSettings } from "../../src/lib/site-settings";
 
 const ADMIN_EMAILS = new Set(["jake@winthenight.info"]);
 const SETTINGS_KEY = "site-settings";
@@ -60,7 +60,7 @@ function sanitizeSettings(input: Partial<SiteSettings>): SiteSettings {
 
 async function readSettings(event: Parameters<Handler>[0]) {
   const { stored } = await readStoredPublicSettings(event);
-  return { ...defaultSiteSettings, ...((stored || {}) as Partial<SiteSettings>) };
+  return resolveSiteSettings((stored || {}) as Partial<SiteSettings>);
 }
 
 export const handler: Handler = async (event) => {
