@@ -8,7 +8,6 @@ import { useSubstackPodcast } from "@/hooks/use-substack-podcast";
 import { Play, Pause, Disc3 } from "lucide-react";
 import logo from "@/assets/win-the-night-logo.png";
 
-const RSS_FEED_URL = "https://api.substack.com/feed/podcast/3678939.rss";
 const YOUTUBE_MUSIC_URL = "https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf";
 
 interface CurrentEpisode {
@@ -40,7 +39,7 @@ const Listen = () => {
     if (isPlaying) {
       audioRef.current.pause();
     } else {
-      audioRef.current.play();
+      void audioRef.current.play().catch(() => setIsPlaying(false));
     }
   };
 
@@ -52,8 +51,7 @@ const Listen = () => {
       audioRef.current.src = episode.audioUrl;
       // Delay play to allow src to change
       setTimeout(() => {
-        audioRef.current?.play();
-        setIsPlaying(true);
+        void audioRef.current?.play().catch(() => setIsPlaying(false));
       }, 100);
     }
   };
@@ -210,7 +208,7 @@ const Listen = () => {
                     setDuration(audio.duration);
                   }}
                   onEnded={() => setIsPlaying(false)}
-                  preload="auto"
+                  preload="metadata"
                 />
               </div>
             )}

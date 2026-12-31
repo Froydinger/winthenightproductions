@@ -1,0 +1,43 @@
+/* Homepage hero only: editorial layer composition, with the existing live header/body untouched. */
+.wtn-editorial-hero{position:relative;overflow:hidden;isolation:isolate;background:#031624;min-height:740px;height:max(86svh,740px);max-height:1000px;padding-top:72px;color:#f5fbff}
+.wtn-hero-stage{position:relative;height:100%;max-width:1800px;padding:0 7%;margin:auto}
+.wtn-hero-scene{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.wtn-hero-sky{position:absolute;inset:-20% -5% -15%;background-position:center 24%;background-size:cover;filter:brightness(.69) contrast(1.19) saturate(1.18);will-change:transform}
+.wtn-hero-tone{position:absolute;inset:0;background:linear-gradient(110deg,#01121999 0%,#061e3173 45%,#03253f47 100%),radial-gradient(ellipse at 70% 30%,#1f7da040,transparent 66%)}
+.wtn-hero-back,.wtn-hero-front{position:absolute;left:-4%;width:108%;max-width:none;object-fit:fill;will-change:transform}
+.wtn-hero-back{top:30%;height:88%;filter:brightness(.92) saturate(1.18)}
+.wtn-hero-front{top:51%;height:80%;filter:brightness(.86) saturate(1.18)}
+.wtn-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#00101c88,transparent 80%),linear-gradient(0deg,#0d0d0d 0%,#07141e77 11%,transparent 34%)}
+.wtn-hero-copy{position:relative;z-index:3;padding-top:clamp(60px,8vh,96px);width:64%;max-width:880px}
+.wtn-hero-moon{position:absolute;right:3%;top:0;width:min(49vw,690px);z-index:1;pointer-events:none;will-change:transform}
+.wtn-hero-moon img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 24px #3bb3ec36)}
+.wtn-hero-guest{position:absolute;right:3%;top:22px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.wtn-hero-copy h1{font-size:clamp(65px,8.5vw,132px);line-height:.92;letter-spacing:.012em;font-weight:400;margin:0;text-shadow:0 3px 8px #0005}
+.wtn-hero-copy h1 span{display:block;font-size:1.08em;color:transparent;-webkit-text-stroke:1.8px #90c9de;text-shadow:none}
+.wtn-hero-slogan{font-family:Georgia,serif;font-size:clamp(22px,3vw,40px);line-height:1.35;font-style:italic;margin:14px 0 26px;letter-spacing:-.025em;text-shadow:0 2px 10px #00101b}
+.wtn-hero-slogan span{color:#00d9ff}
+.wtn-hero-actions,.wtn-hero-platforms{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.wtn-hero-button,.wtn-hero-platform{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d2edf3;border-radius:7px;font-weight:700;transition:background .2s,border-color .2s,transform .2s}
+.wtn-hero-button{min-height:52px;padding:14px 25px;text-transform:uppercase;white-space:nowrap;font-size:clamp(12px,1.2vw,17px)}
+.wtn-hero-button:hover{transform:translateY(-2px);border-color:#00d9ff}
+.wtn-hero-primary{color:#00121b;background:#00d9ff;border-color:#00d9ff;box-shadow:0 0 28px #00d9ff33}
+.wtn-hero-primary:hover{background:#72ebff}
+.wtn-hero-ghost{color:white;background:#04192568}
+.wtn-hero-ghost:hover{background:#0b3143}
+.wtn-hero-guest .wtn-hero-button{min-height:43px;padding:12px 24px;font-size:13px}
+.wtn-hero-platforms{margin-top:36px;gap:12px}
+.wtn-hero-platforms>span{font-size:13px;color:#e4f1f7;text-transform:uppercase;letter-spacing:.15em;font-weight:700;padding-right:12px;border-right:1px solid #98aeba}
+.wtn-hero-platform{padding:9px 15px;min-height:48px;background:#03121ed9;border-color:#547382;font-size:15px}
+.wtn-hero-platform svg{width:27px;height:27px;flex:none}
+.wtn-hero-platform:hover{background:#143246;border-color:#00d9ff}
+.wtn-hero-scroll{position:absolute;bottom:21px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:#b8d4df;text-transform:uppercase;letter-spacing:.16em;font-size:10px;z-index:4;white-space:nowrap}
+.wtn-hero-scroll svg{color:#00d9ff}
+.wtn-hero-social{position:absolute;right:4%;bottom:22px;z-index:3;max-width:240px;color:#b8d4df;font-size:12px;text-align:right}
+.wtn-hero-social>div{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.wtn-hero-social a{padding:6px;border:1px solid #537180;border-radius:5px}
+.wtn-hero-social a:hover{color:#00d9ff;border-color:#00d9ff}
+.wtn-editorial-hero a:focus-visible{outline:2px solid #00d9ff;outline-offset:4px}
+@media(max-width:1050px){.wtn-editorial-hero{min-height:680px;height:max(85svh,680px)}.wtn-hero-copy h1{font-size:clamp(60px,8.8vw,100px)}.wtn-hero-copy{width:67%}.wtn-hero-moon{right:1%;top:5%;width:48vw}.wtn-hero-platforms{margin-top:28px}.wtn-hero-button{min-height:48px;padding:12px 18px;font-size:13px}.wtn-hero-social{max-width:190px}}
+@media(max-width:760px){.wtn-editorial-hero{height:auto;min-height:0;max-height:none;padding-top:72px}.wtn-hero-stage{height:auto;min-height:760px;padding:18px 6% 100px}.wtn-hero-moon{position:relative;right:auto;top:auto;width:min(77vw,395px);margin:20px auto 0}.wtn-hero-guest{right:5%;top:12px}.wtn-hero-guest .wtn-hero-button{min-height:32px;padding:8px 12px;font-size:10px}.wtn-hero-copy{width:100%;padding:0}.wtn-hero-copy h1{font-size:clamp(48px,12vw,86px);line-height:.92}.wtn-hero-copy h1 span{-webkit-text-stroke:1.2px #97d1e3}.wtn-hero-slogan{font-size:clamp(20px,5.3vw,31px);margin:16px 0 22px}.wtn-hero-actions{gap:9px}.wtn-hero-actions .wtn-hero-button{flex:1;min-width:0;white-space:normal;text-align:center;padding:12px 8px;font-size:11px}.wtn-hero-platforms{margin-top:23px;gap:9px}.wtn-hero-platforms>span{width:100%;border:none;font-size:11px}.wtn-hero-platform{min-height:43px;font-size:13px;padding:8px 11px}.wtn-hero-platform svg{width:23px;height:23px}.wtn-hero-back,.wtn-hero-front{width:190%;left:-45%}.wtn-hero-back{top:33%;height:79%}.wtn-hero-front{top:52%;height:65%}.wtn-hero-shade{background:linear-gradient(0deg,#0d0d0d 0%,#07141e55 25%,transparent 75%)}.wtn-hero-social{position:relative;right:auto;bottom:auto;text-align:left;max-width:100%;margin-top:22px}.wtn-hero-social>div{justify-content:flex-start}.wtn-hero-scroll{bottom:25px}}
+@media(max-width:370px){.wtn-hero-copy h1{font-size:43px}.wtn-hero-stage{min-height:720px}.wtn-hero-moon{width:75vw}}
+@media(prefers-reduced-motion:reduce){.wtn-hero-moon,.wtn-hero-sky,.wtn-hero-back,.wtn-hero-front,.wtn-hero-copy{transform:none!important;will-change:auto}.wtn-hero-button,.wtn-hero-platform{transition:none}}

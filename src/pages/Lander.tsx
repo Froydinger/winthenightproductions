@@ -16,9 +16,10 @@ import { CyanRule, Rule } from "@/components/magazine/SectionDivider";
 import ScrollReveal from "@/components/ScrollReveal";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { NewsletterDialog } from "@/components/NewsletterSubscribe";
+import "./editorial-hero.css";
 
 const Lander = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [settings, setSettings] = useState(defaultSiteSettings);
@@ -44,35 +45,14 @@ const Lander = () => {
     restDelta: 0.001,
   });
 
-  // Background drift type animation
-  const bgTypeY = useTransform(smoothProgress, [0, 0.5], ["-50%", "-35%"]);
-  const bgTypeScale = useTransform(smoothProgress, [0, 0.5], [1, 1.15]);
-  const bgTypeOpacity = useTransform(smoothProgress, [0, 0.4], [0.07, 0]);
-
-  // Center logo animations
-  const logoY = useTransform(smoothProgress, [0, 0.5], ["-60%", "-85%"]);
-  const logoScale = useTransform(smoothProgress, [0, 0.5], [1, 0.9]);
-  const logoOpacity = useTransform(smoothProgress, [0, 0.45], [1, 0]);
-
-  // Mountain parallax animations
-  const skyY = useTransform(smoothProgress, [0, 0.5], ["0%", "4%"]);
-  const mountainBackY = useTransform(smoothProgress, [0, 0.5], ["0%", "10%"]);
-  const mountainFrontY = useTransform(smoothProgress, [0, 0.5], ["0%", "3%"]);
+  // Independent layer drift, kept subtle on narrow screens; oversized assets prevent blank bands.
+  const logoY = useTransform(smoothProgress, [0, 1], [0, isMobile ? -18 : -100]);
+  const skyY = useTransform(smoothProgress, [0, 1], [0, isMobile ? 30 : 105]);
+  const mountainBackY = useTransform(smoothProgress, [0, 1], [0, isMobile ? 20 : 75]);
+  const mountainFrontY = useTransform(smoothProgress, [0, 1], [0, isMobile ? 10 : 35]);
   const exploreSkyY = useTransform(smoothProgress, [0.35, 1], ["-8%", "8%"]);
-
-  // Bottom text scroll animations
-  const textOpacity = useTransform(smoothProgress, [0, 0.35], [1, 0]);
-  const textY = useTransform(smoothProgress, [0, 0.35], ["0%", "-15px"]);
-
-  const sloganOpacity = useTransform(smoothProgress, [0, 0.15], [1, 0]);
-
-  const [slashActive, setSlashActive] = useState(false);
-
-  useEffect(() => {
-    // Trigger slash animation on load
-    const t = setTimeout(() => setSlashActive(true), 200);
-    return () => clearTimeout(t);
-  }, []);
+  const textY = useTransform(smoothProgress, [0, 1], [0, isMobile ? -8 : -30]);
+  const scrollHintOpacity = useTransform(smoothProgress, [0, 0.20], [1, 0]);
 
   const episodesToShow = latestVideos;
 
@@ -86,234 +66,47 @@ const Lander = () => {
       <Header />
       <main className="min-h-screen bg-black text-white overflow-x-hidden font-sans">
         
-        {/* ===== SECTION 1: SCROLL-DRIVEN HERO VIEWPORT ===== */}
-        <div ref={containerRef} className="relative h-screen w-full overflow-hidden z-10 bg-black">
-          
-          {/* Sky Background */}
-          <motion.div
-            className="absolute inset-0 z-0 pointer-events-none"
-            style={{
-              y: prefersReducedMotion ? 0 : skyY,
-            }}
-          >
-            <img
-              src={skyBackground}
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover brightness-[0.35]"
-              loading="eager"
-            />
-            {/* Subtle blue tint matching design */}
-            <div className="absolute inset-0 bg-[#00d9ff]/10 mix-blend-overlay" />
-          </motion.div>
-
-          {/* Drifting Background text */}
-          <motion.div
-            className="absolute top-1/2 left-1/2 font-bebas text-[clamp(12rem,25vw,22rem)] text-transparent pointer-events-none select-none z-1 tracking-widest whitespace-nowrap"
-            style={{
-              x: "-50%",
-              y: prefersReducedMotion ? "-50%" : bgTypeY,
-              scale: prefersReducedMotion ? 1 : bgTypeScale,
-              opacity: prefersReducedMotion ? 0.07 : bgTypeOpacity,
-              WebkitTextStroke: "1px rgba(255,255,255,0.07)"
-            }}
-            aria-hidden="true"
-          >
-            WIN
-          </motion.div>
-
-          {/* Cyan Diagonal Slash */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden z-2" aria-hidden="true">
-            <div className={`hero-slash-element ${slashActive ? 'active' : ''}`} />
+        {/* ===== SECTION 1: SCROLL-DRIVEN EDITORIAL HERO ===== */}
+        <section ref={containerRef} className="wtn-editorial-hero" aria-labelledby="wtn-hero-title">
+          <div className="wtn-hero-scene" aria-hidden="true">
+            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: `url(${skyBackground})` }} />
+            <div className="wtn-hero-tone" />
+            <motion.img className="wtn-hero-back" style={{ y: prefersReducedMotion ? 0 : mountainBackY }} src={mountainsBack} alt="" />
+            <motion.img className="wtn-hero-front" style={{ y: prefersReducedMotion ? 0 : mountainFrontY }} src={mountainsFront} alt="" />
+            <div className="wtn-hero-shade" />
           </div>
-
-          {/* Be Our Guest CTA */}
-          <div className="absolute top-24 sm:top-28 right-6 sm:right-12 md:right-24 z-40 flex flex-col gap-2 items-stretch">
-          <motion.a
-            href="/guest"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="text-center border border-white/70 hover:border-[#00d9ff] hover:text-[#00d9ff] text-white font-semibold uppercase tracking-wider text-xs px-6 py-3 rounded backdrop-blur-sm bg-black/20 transition-colors"
-          >
-            Be Our Guest
-          </motion.a>
-          <InviteCTA />
-          </div>
-
-          {/* Midground Mountains (behind logo) */}
-          <motion.div
-            className="absolute left-0 right-0 z-5 pointer-events-none"
-            style={{
-              bottom: isMobile ? "-12vh" : "-18vh",
-              y: prefersReducedMotion ? 0 : mountainBackY,
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src={mountainsBack}
-              alt=""
-              className="w-full h-auto min-w-full object-cover object-bottom brightness-[0.35]"
-              style={{ minWidth: "120%", left: "-10%" }}
-              loading="eager"
-            />
-          </motion.div>
-
-          {/* Center Logo with Pulse Rings */}
-          <motion.div
-            className="absolute top-[35%] left-1/2 flex flex-col items-center gap-4 z-10 pointer-events-none"
-            style={{
-              x: "-48.2%",
-              y: prefersReducedMotion ? "-50%" : logoY,
-              scale: prefersReducedMotion ? 1 : logoScale,
-              opacity: prefersReducedMotion ? 1 : logoOpacity,
-            }}
-          >
-            <div className="relative w-56 h-56 sm:w-[21rem] sm:h-[21rem]">
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#00d9ff]/40 animate-logo-ring-grow" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#00d9ff]/40 animate-logo-ring-grow [animation-delay:1s]" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#00d9ff]/40 animate-logo-ring-grow [animation-delay:2s]" />
-              <img
-                src={logoImage}
-                alt="Win The Night Moon Logo"
-                className="relative w-full h-full object-contain drop-shadow-[0_0_30px_rgba(0,217,255,0.9)] drop-shadow-[0_0_60px_rgba(0,217,255,0.5)]"
-              />
+          <div className="wtn-hero-stage">
+            <motion.div className="wtn-hero-moon" style={{ y: prefersReducedMotion ? 0 : logoY }}>
+              <img src={logoImage} alt="Win The Night Moon Logo" loading="eager" width="1024" height="1024" />
+            </motion.div>
+            <div className="wtn-hero-guest">
+              <a href="/guest" className="wtn-hero-button wtn-hero-ghost">Be Our Guest</a>
+              <InviteCTA />
             </div>
-          </motion.div>
-
-          {/* Foreground Mountains */}
-          <motion.div
-            className="absolute left-0 right-0 z-20 pointer-events-none"
-            style={{
-              bottom: isMobile ? "-20vh" : "-30vh",
-              y: prefersReducedMotion ? 0 : mountainFrontY,
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src={mountainsFront}
-              alt=""
-              className="w-full h-auto min-w-full object-cover object-bottom brightness-[0.5]"
-              style={{ minWidth: "120%", left: "-10%" }}
-              loading="eager"
-            />
-            {/* Fade bottom edge into background black */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black via-black/95 to-transparent" />
-          </motion.div>
-
-          {/* Hero Bottom text */}
-          <motion.div
-            className="absolute bottom-16 sm:bottom-24 left-0 right-0 px-6 sm:px-12 md:px-24 flex flex-col md:flex-row justify-between items-stretch md:items-end gap-8 z-30"
-            style={{
-              opacity: textOpacity,
-              y: textY,
-            }}
-          >
-            <div className="w-full text-left">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-              >
-                <h1 className="font-bebas text-[clamp(4.5rem,11vw,9.5rem)] leading-[0.85] tracking-wider text-white">
-                  <span className="outline block text-transparent [-webkit-text-stroke:2px_rgba(255,255,255,0.35)]">ONE</span>
-                  CONVERSATION
-                </h1>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.5 }}
-                className="mt-4 font-serif text-lg sm:text-2xl text-white/95 leading-relaxed tracking-tight italic"
-                style={{ fontFamily: "Georgia, serif" }}
-              >
-                One Connection. One Story.<br />
-                <span className="text-[#00d9ff] font-medium not-italic">One Conversation at a Time.</span>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.7 }}
-                className="flex flex-wrap gap-4 mt-6"
-              >
-                <a
-                  href="https://youtube.com/@winthenight?sub_confirmation=1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-[#00d9ff] hover:opacity-90 text-black font-bold uppercase tracking-wider text-xs px-6 py-3.5 rounded flex items-center gap-2 shadow-[0_0_16px_rgba(0,217,255,0.5)] transition-all"
-                >
-                  <Youtube className="w-4 h-4" />
-                  Subscribe Now
-                </a>
-                <a
-                  href="#episodes"
-                  className="border border-[#3a3a3a] hover:border-white text-white font-semibold uppercase tracking-wider text-xs px-6 py-3.5 rounded transition-colors"
-                >
-                  Watch Episodes
-                </a>
-              </motion.div>
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="ml-auto flex max-w-[17rem] flex-col items-end gap-3 text-right md:max-w-xs"
-            >
-              <p className="text-xs text-[#555] font-sans leading-relaxed">
-                A mental health community built on real conversations, not highlight reels.
-              </p>
-              <div className="flex gap-2">
-                <a
-                  href="https://youtube.com/@winthenight"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-7 h-7 rounded border border-[#2a2a2a] flex items-center justify-center text-[#555] hover:border-[#00d9ff] hover:text-[#00d9ff] transition-all"
-                  aria-label="YouTube"
-                >
-                  <Youtube className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href="https://instagram.com/win_the_night"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-7 h-7 rounded border border-[#2a2a2a] flex items-center justify-center text-[#555] hover:border-[#00d9ff] hover:text-[#00d9ff] transition-all"
-                  aria-label="Instagram"
-                >
-                  <Instagram className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href="https://tiktok.com/@winthenightpod"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-7 h-7 rounded border border-[#2a2a2a] flex items-center justify-center text-[#555] hover:border-[#00d9ff] hover:text-[#00d9ff] transition-all"
-                  aria-label="TikTok"
-                >
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.04.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4c-.35 0-.7-.03-1.04-.1Z" />
-                  </svg>
-                </a>
+            <motion.div className="wtn-hero-copy" style={{ y: prefersReducedMotion ? 0 : textY }}>
+              <h1 id="wtn-hero-title" className="font-bebas"><span>ONE</span>CONVERSATION</h1>
+              <p className="wtn-hero-slogan">One Connection. One Story.<br /><span>One Conversation at a Time.</span></p>
+              <div className="wtn-hero-actions">
+                <a className="wtn-hero-button wtn-hero-primary" href="https://youtube.com/@winthenight?sub_confirmation=1" target="_blank" rel="noopener noreferrer"><Youtube className="w-5 h-5" /> Subscribe Now</a>
+                <a className="wtn-hero-button wtn-hero-ghost" href="#episodes">Watch Episodes</a>
+              </div>
+              <div className="wtn-hero-platforms">
+                <span>Listen on</span>
+                <a href="/spotify" className="wtn-hero-platform"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><g fill="none" stroke="#071219" strokeLinecap="round"><path d="M5.1 9.1c4.7-1.2 9.8-.7 13.7 1.6" strokeWidth="1.8"/><path d="M6 12.3c4-.9 8.3-.5 11.8 1.4" strokeWidth="1.6"/><path d="M7 15.2c3.2-.7 6.4-.3 9.3 1.2" strokeWidth="1.4"/></g></svg>Spotify</a>
+                <a href="/apple" className="wtn-hero-platform"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a454e8"/><g stroke="white" fill="none" strokeWidth="1.5"><path d="M9.8 23.6a10.5 10.5 0 1 1 12.4 0"/><path d="M12.4 19.7a6.5 6.5 0 1 1 7.2 0"/></g><circle cx="16" cy="13.5" r="2.4" fill="#fff"/><path d="M12.8 20c0-3.1 6.4-3.1 6.4 0l-.9 6.9c-.24 1.7-4.36 1.7-4.6 0Z" fill="white"/></svg>Apple Podcasts</a>
               </div>
             </motion.div>
-          </motion.div>
-
-          {/* Slogan line-by-line reveal when scrolling */}
-          <motion.div 
-            className="absolute inset-0 flex items-center justify-center pointer-events-none z-30"
-            style={{ opacity: sloganOpacity }}
-          >
-            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[#555]">
-              <span className="text-[10px] uppercase tracking-[0.2em] font-sans">Scroll down to explore</span>
-              <motion.div
-                animate={{ y: [0, 6, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              >
-                <ChevronDown className="w-4 h-4" />
-              </motion.div>
+            <div className="wtn-hero-social">
+              <p>A mental health community built on real conversations, not highlight reels.</p>
+              <div>
+                <a href="https://youtube.com/@winthenight" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><Youtube className="w-4 h-4" /></a>
+                <a href="https://instagram.com/win_the_night" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram className="w-4 h-4" /></a>
+                <a href="https://tiktok.com/@winthenightpod" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .6.04.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4c-.35 0-.7-.03-1.04-.1Z"/></svg></a>
+              </div>
             </div>
-          </motion.div>
-        </div>
+            <motion.a href="#episodes" className="wtn-hero-scroll" style={{ opacity: prefersReducedMotion ? 1 : scrollHintOpacity }}><span>Scroll down to explore</span><ChevronDown className="w-4 h-4" /></motion.a>
+          </div>
+        </section>
 
         <CyanRule />
         <div className="relative z-10 bg-[#0d0d0d] px-6 py-8 sm:px-10">

@@ -12,7 +12,7 @@ We're independent and community-funded: no network, no scripted advertisers. Epi
 
 ## Where to Find Us
 
-- 🎧 **Listen:** [winthenight.org/listen](https://winthenight.org/listen) · Apple Podcasts, Spotify, or any app via the [podcast RSS feed](https://api.substack.com/feed/podcast/3678939.rss)
+- 🎧 **Listen:** [winthenight.org/listen](https://winthenight.org/listen) · Apple Podcasts, Spotify, or any app via the [podcast RSS feed](https://www.spreaker.com/show/7775527/episodes/feed)
 - 📺 **Watch:** [YouTube @winthenight](https://youtube.com/@winthenight) · [winthenight.org/watch](https://winthenight.org/watch)
 - ✍️ **Read:** [winthenight.org/blog](https://winthenight.org/blog)
 - 🤝 **Be a guest:** [winthenight.org/guest](https://winthenight.org/guest)

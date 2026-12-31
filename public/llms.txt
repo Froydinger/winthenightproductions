@@ -62,7 +62,7 @@ Brands and organizations looking to sponsor an independent podcast about real li
 
 ## Subscribe / listen
 
-- Podcast RSS: https://api.substack.com/feed/podcast/3678939.rss
+- Podcast RSS: https://www.spreaker.com/show/7775527/episodes/feed
 - YouTube: https://youtube.com/@winthenight
 - Apple Podcasts, Spotify, Overcast, Pocket Casts — search "Win The Night"
 
