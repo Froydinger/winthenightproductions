@@ -20,7 +20,7 @@
 /* Static logo instances use the actual transparent Blender render; no extra artificial halo. */
 .wtn-preview-brand{mask-image:none!important;filter:none!important}
 /* Private preview: actual Blender star field in the hero instead of mountain silhouettes. */
-.wtn-editorial-hero .wtn-hero-sky{background-image:url('/lunar/relight-starfield.png')!important;background-position:center;background-size:cover;filter:none}
+.wtn-editorial-hero .wtn-hero-sky{background-image:url('/lunar/relight-starfield-4k.png')!important;background-position:center;background-size:cover;filter:none}
 .wtn-editorial-hero .wtn-hero-back,.wtn-editorial-hero .wtn-hero-front{display:none!important}
 .wtn-editorial-hero .wtn-hero-tone{background:transparent}
 .wtn-editorial-hero .wtn-hero-shade{background:linear-gradient(0deg,#0d0d0d 0%,#0d0d0d55 8%,transparent 24%);pointer-events:none}
@@ -57,3 +57,8 @@
 .wtn-lunar-canvas .wtn-webgl-error-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:visible!important}
 .wtn-hero-moon{pointer-events:auto!important}
 .wtn-podcast-A .pod-moon{filter:none;opacity:1}
+
+/* Actual camera rises through a short WebGL mist reveal; no CSS slide or fade. */
+.wtn-3d-wrap canvas{opacity:0;transform:none;transition:none!important}
+.wtn-3d-wrap.wtn-entered canvas{opacity:1;transform:none;transition:none!important}
+.wtn-3d-wrap::before,.wtn-3d-wrap.wtn-entered::before{transform:translate(-50%,-50%);transition:none!important}

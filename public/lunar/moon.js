@@ -47,6 +47,33 @@ function stage(wrapper) {
     vertexShader:'varying vec3 vPosition; varying vec3 vNormal; void main(){ vPosition=(modelMatrix*vec4(position,1.0)).xyz; vNormal=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*vec4(vPosition,1.0); }',
     fragmentShader:'varying vec3 vPosition; varying vec3 vNormal; uniform vec3 glowColor; void main(){ float r=length(vPosition.xy); float d=max(0.0,r-3.20); float outside=smoothstep(3.13,3.23,r)*(0.68*exp(-pow(d/0.18,1.55))+0.32*exp(-pow(d/0.34,1.8))); float weight=0.08+0.92*smoothstep(-0.60,0.75,-normalize(vNormal).x); gl_FragColor=vec4(glowColor,outside*weight*0.39); }'
   }));scatter.renderOrder=3;root.add(scatter);
+  // Cinematic reveal, rendered by the same WebGL camera and actual model.
+  // Procedural turbulent wisps are world-space layers in front of the lunar horizon.
+  const revealAlpha={value:0},revealTime={value:0};
+  const mistGroup=new THREE.Group();scene.add(mistGroup);
+  const mistVert='varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+  const mistFrag=`varying vec2 vUv;uniform float uTime,uAlpha,uPhase;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+    float fbm(vec2 p){float v=0.0,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.02+vec2(13.2,7.8);a*=.5;}return v;}
+    void main(){vec2 p=vUv;float wave=sin(p.x*8.4+uTime*1.3+uPhase)*.085;
+      float edge=pow(max(0.,sin(p.x*3.14159265)),1.35);
+      float band=exp(-pow((p.y-.48-wave)/.18,2.0));
+      vec2 q=vec2(p.x*5.-uTime*.6+uPhase,p.y*6.+uTime*.25);
+      float cloud=fbm(q+vec2(fbm(q*.7),fbm(q*.9+9.1))*1.8);
+      float detail=smoothstep(.33,.76,cloud);
+      float wisps=pow(detail,2.1)*band*edge;
+      gl_FragColor=vec4(mix(vec3(.01,.14,.26),vec3(.12,.66,.96),detail),wisps*uAlpha*.54);}
+  `;
+  for(let i=0;i<3;i++){
+    const material=new THREE.ShaderMaterial({vertexShader:mistVert,fragmentShader:mistFrag,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:{uTime:revealTime,uAlpha:revealAlpha,uPhase:{value:i*2.13}}});
+    const mist=new THREE.Mesh(new THREE.PlaneGeometry(8.7-i*.35,2.6+i*.24),material);mist.position.set((i-1)*.33,-2.1+i*.17,3.8+i*.11);mist.rotation.z=(i-1)*.045;mist.renderOrder=12+i;mistGroup.add(mist);
+  }
+  const dustPositions=[],dustSizes=[];
+  let seed=92731;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  for(let i=0;i<95;i++){dustPositions.push((rnd()-.5)*8,-2.25+(rnd()-.5)*2.6,3.9+rnd()*.7);dustSizes.push(1.0+rnd()*2.4)}
+  const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute('position',new THREE.Float32BufferAttribute(dustPositions,3));dustGeometry.setAttribute('aSize',new THREE.Float32BufferAttribute(dustSizes,1));
+  const dustMaterial=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:revealTime,uAlpha:revealAlpha,uDpr:{value:devicePixelRatio||1}},vertexShader:`attribute float aSize;uniform float uTime,uDpr;varying float vTwinkle;void main(){vec3 p=position;p.y+=uTime*.18;p.x+=sin(uTime*1.4+position.y*8.)*.08;vTwinkle=.35+.65*pow(.5+.5*sin(uTime*7.+position.x*13.),2.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=aSize*uDpr;}`,fragmentShader:`uniform float uAlpha;varying float vTwinkle;void main(){float d=length(gl_PointCoord-.5);float a=(1.-smoothstep(.06,.5,d))*vTwinkle*uAlpha;gl_FragColor=vec4(.23,.76,1.,a);}`});const dust=new THREE.Points(dustGeometry,dustMaterial);dust.renderOrder=16;mistGroup.add(dust);mistGroup.visible=false;
   renderer.domElement.setAttribute('aria-hidden','true');wrapper.append(renderer.domElement);
   // The approved relight is calibrated on the real lunar relief and actual glyph geometry.
   let yaw=0,pitch=0,targetYaw=0,targetPitch=0,held=false,lastX=0,lastY=0,lastTouch=performance.now(),visible=true,disposed=false,idleYaw=0,idlePitch=0;
@@ -177,7 +204,8 @@ function stage(wrapper) {
       };
       lunarMesh.material.customProgramCacheKey=()=> 'wtn-relight-v7-glyph-mask';
     }wrapper.dataset.model='actual-lroc-lola-glyphs';resize();
-    let hasEntered=false;
+    let hasEntered=false,entranceElapsed=0,entranceDone=reduced;
+    let entranceYaw=0,entranceInterrupted=false;
     const projectedCenter=new THREE.Vector3(),worldCenter=new THREE.Vector3(),projectedEdge=new THREE.Vector3(),horizontalAxis=new THREE.Vector3(1,0,0);
     const sphereCenter=new THREE.Vector3();let sphereRadius=3.2;
     if(lunarMesh){lunarMesh.geometry.computeBoundingSphere();sphereCenter.copy(lunarMesh.geometry.boundingSphere.center);sphereRadius=lunarMesh.geometry.boundingSphere.radius;}
@@ -185,11 +213,29 @@ function stage(wrapper) {
     function frame(now){
       if(disposed)return;
       requestAnimationFrame(frame);if(!visible||document.hidden)return;
-      const moving=held||!!motion||Math.abs(yaw-targetYaw)>.0005||Math.abs(pitch-targetPitch)>.0005;
+      const moving=!entranceDone||held||!!motion||Math.abs(yaw-targetYaw)>.0005||Math.abs(pitch-targetPitch)>.0005;
       
       if(now-lastFrame<(moving?16:41))return;
       if(reduced&&!needsFrame&&!motion&&Math.abs(yaw-targetYaw)<0.0001&&Math.abs(pitch-targetPitch)<0.0001)return;
       const dt=lastFrame?Math.min(100,now-lastFrame):16;lastFrame=now;needsFrame=false;
+      if(!entranceDone&&!entranceInterrupted&&(held||interacted)){
+        // Hand off the visible angle to the drag/click while the camera finishes its smooth ascent.
+        yaw+=entranceYaw;targetYaw+=entranceYaw;
+        if(motion){motion.fromYaw+=entranceYaw}
+        entranceYaw=0;entranceInterrupted=true;
+      }
+      if(!entranceDone){
+        entranceElapsed=Math.min(1680,entranceElapsed+Math.min(dt,64));
+        const t=entranceElapsed/1680;
+        const lift=1-Math.pow(1-t,3.2);
+        const anticipatoryOrbit=.11*Math.sin(Math.PI*t);
+        if(!entranceInterrupted)entranceYaw=-Math.PI*1.20*(1-(t*t*(3-2*t)));
+        camera.position.set(anticipatoryOrbit,4.1*(1-lift),14);camera.lookAt(anticipatoryOrbit,4.1*(1-lift),.7);camera.updateMatrixWorld(true);
+        revealTime.value=t*1.7;
+        revealAlpha.value=Math.min(1,t*7)*Math.pow(Math.max(0,Math.sin(Math.PI*t)),.65);
+        mistGroup.visible=t<1;
+        if(t>=1){entranceDone=true;entranceYaw=0;camera.position.set(0,0,14);camera.lookAt(0,0,.7);camera.updateMatrixWorld(true);mistGroup.visible=false;revealAlpha.value=0;wrapper.dataset.entrance='complete';}
+      }else{wrapper.dataset.entrance='complete'}
       if(!held&&!motion&&now>=returnAt)startMotion('return',now);
       if(motion){
         motion.elapsed+=Math.min(dt,64);
@@ -222,11 +268,11 @@ function stage(wrapper) {
       idlePitch=idleActive?fade*.021*Math.sin(age*.00054):0;
       const idle=idleYaw;
       wrapper.dataset.motion=motion?.kind|| (held&&dragged?'drag':'rest');
-      root.rotation.set(pitch+idlePitch,yaw+idle,0);root.updateMatrixWorld(true);inverseLogoRoot.copy(root.matrixWorld).invert();
+      root.rotation.set(pitch+idlePitch,yaw+idle+entranceYaw,0);root.updateMatrixWorld(true);inverseLogoRoot.copy(root.matrixWorld).invert();
       // Letter spill follows the visible front-facing lockup and fades naturally on rotation.
-      frontSpill.value=Math.max(0,Math.cos(yaw+idle)*Math.cos(pitch+idlePitch));
+      frontSpill.value=Math.max(0,Math.cos(yaw+idle+entranceYaw)*Math.cos(pitch+idlePitch));
       camera.zoom=1;camera.updateProjectionMatrix();
-      wrapper.dataset.rotationY=String(root.rotation.y);
+      wrapper.dataset.rotationY=String(root.rotation.y);wrapper.dataset.entranceProgress=String(entranceDone?1:entranceElapsed/1680);
       // Track the real lunar mesh's projected center and radius, independent of the lockup.
       if(lunarMesh){
         worldCenter.copy(sphereCenter).applyMatrix4(lunarMesh.matrixWorld);
@@ -237,11 +283,11 @@ function stage(wrapper) {
         const py=(1-projectedCenter.y)*wrapper.clientHeight*.5;
         const diameter=Math.abs(projectedEdge.x-projectedCenter.x)*wrapper.clientWidth/.85;
         wrapper.style.setProperty('--halo-x',px+'px');wrapper.style.setProperty('--halo-y',py+'px');wrapper.style.setProperty('--halo-size',diameter+'px');
-        wrapper.style.setProperty('--halo-breathe',reduced?'1':String(.96+.04*Math.sin(now*.00095)));
+        wrapper.style.setProperty('--halo-breathe',reduced?'1':String((.96+.04*Math.sin(now*.00095))*(entranceDone?1:THREE.MathUtils.smoothstep(entranceElapsed,400,1200))));
       }
       renderer.render(scene,camera);
       // Start the rise only after the actual GPU frame has painted.
-      if(!hasEntered){hasEntered=true;wrapper.classList.add('wtn-ready');requestAnimationFrame(()=>wrapper.classList.add('wtn-entered'));}
+      if(!hasEntered){hasEntered=true;wrapper.classList.add('wtn-ready','wtn-entered');}
     }
     requestAnimationFrame(frame);
   }).catch(()=>{if(!disposed)showUnavailable();renderer.dispose()});

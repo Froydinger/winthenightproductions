@@ -10,7 +10,7 @@
     const random=(seed)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
     function size() {
       w=sky.clientWidth;h=sky.clientHeight;if(!w||!h)return;
-      pixels=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*pixels);c.height=Math.round(h*pixels);
+      pixels=devicePixelRatio||1;c.width=Math.round(w*pixels);c.height=Math.round(h*pixels);
       ctx.setTransform(pixels,0,0,pixels,0,0);
       const rnd=random(739248);const count=Math.max(24,Math.min(128,Math.round(w*h/13500)));
       stars=Array.from({length:count},()=>({

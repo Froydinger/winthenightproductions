@@ -77,18 +77,6 @@
     "sha256": "a98e2893d5b0e37c0115e326aceaa2ff151987a256aa5d47b3b088929bc3498a",
     "size": 2397789
   },
-  "public/lunar/relight-starfield.png": {
-    "parts": [
-      "3eb304b06fe1f90de2280fce0204a6540e537c56.part",
-      "99423c19f763997a3fd5b880faf1d8ff848352d3.part",
-      "5d17512e7b5cccfc916081d5c567e6d948229c9a.part",
-      "5550e0ff93ebad30896c569054d24767acbfe25f.part",
-      "549d720e9c50e8be0883dca3570761a4dd2b1d19.part",
-      "11fef51d3d599490e327cf2d18eeea8cc237d0c0.part"
-    ],
-    "sha256": "61a7814a967bf0f9a8875be0beea7ce5321ad49c013732d3f5ee838863c73477",
-    "size": 3272634
-  },
   "public/lunar/three/LICENSE": {
     "parts": [
       "7293d37daed3d6714b36d830e30c9614a5e268ec.part"
@@ -199,5 +187,22 @@
     ],
     "sha256": "a98e2893d5b0e37c0115e326aceaa2ff151987a256aa5d47b3b088929bc3498a",
     "size": 2397789
+  },
+  "public/lunar/relight-starfield-4k.png": {
+    "parts": [
+      "22e012b8e247895b8cf14a10aca6cc1cd83fd2c0.part",
+      "280975ad6c97e113c4e27770f5c60c54724e7921.part",
+      "62ec643a4d4e99d1b93b03eeeef9ebf377ed2669.part",
+      "4e7930233063359e0b8943a17bd0317b133ee760.part",
+      "aa774a5197152854b6b1cef17e321f39b2736b07.part",
+      "63a344c0437a4aa5cd37b1b4bef97544b1ed64c8.part",
+      "7e8b2d26e1564daf334ee8ec2ffa3a0e2f5d3dba.part",
+      "b2fea55053fbf9bb5c2a112b61fb3434139694ce.part",
+      "c88f57207c103c583839d1223007087b02067315.part",
+      "57bed5049cfcea59fb1ae45aefe0b9a6e90c693f.part",
+      "10fda27807eeaf5e5d9d90c820745876b6638f52.part"
+    ],
+    "sha256": "d9f2ce5d873a8e7014f8b813e045b45f1554d8ac4611406c2384b609dda50a8a",
+    "size": 6462850
   }
 }

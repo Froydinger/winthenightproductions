@@ -66,7 +66,7 @@ const Lander = () => {
         {/* ===== SECTION 1: SCROLL-DRIVEN EDITORIAL HERO ===== */}
         <section ref={containerRef} className="wtn-editorial-hero" aria-labelledby="wtn-hero-title">
           <div className="wtn-hero-scene" aria-hidden="true">
-            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: "url(/lunar/relight-starfield.png)" }} />
+            <motion.div className="wtn-hero-sky" style={{ y: prefersReducedMotion ? 0 : skyY, backgroundImage: "url(/lunar/relight-starfield-4k.png)" }} />
             <div className="wtn-hero-tone" />
             <div className="wtn-hero-shade" />
           </div>
