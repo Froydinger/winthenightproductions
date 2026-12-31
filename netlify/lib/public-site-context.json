@@ -1,5 +1,5 @@
 {
-  "version": "f92d6d851f9add2adfbe47f47795654e8299106d43baefe6c6449bcf6844c7da",
+  "version": "a140cb0df28700860b853bb0f30fa4e23043ebf3760429fd00fa0e6ced9d8888",
   "pages": [
     {
       "path": "/",
@@ -561,6 +561,9 @@
         "noopener noreferrer",
         "pod-platform",
         "Listen on",
+        "pod-platform-full",
+        "pod-platform-short",
+        "true",
         "RSS feed · Follow in any podcast app",
         "The Audio Feed",
         "Latest Conversations",

@@ -10,9 +10,9 @@ import "./podcast.css";
 
 const RSS = "https://www.spreaker.com/show/7775527/episodes/feed";
 const platforms = [
-  { name: "Spotify", href: "https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w", css: "spotify" },
-  { name: "Apple Podcasts", href: "https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293", css: "apple" },
-  { name: "YouTube Music", href: "https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf", css: "youtube" },
+  { name: "Spotify", short: "Spotify", href: "https://open.spotify.com/show/7rmmcxyrxvn6NNScTm8z0w", css: "spotify" },
+  { name: "Apple Podcasts", short: "Apple", href: "https://podcasts.apple.com/us/podcast/win-the-night-podcast/id6854483293", css: "apple" },
+  { name: "YouTube Music", short: "YouTube", href: "https://music.youtube.com/playlist?list=PL4DJfmhGyz_7MiglVq4jbJYhftobxRuFf", css: "youtube" },
 ];
 
 function PlatformIcon({ name }: {name:string}) {
@@ -70,7 +70,7 @@ const Podcast = () => {
       <section className="pod-hero" aria-labelledby="pod-title" style={{backgroundImage:`linear-gradient(90deg,#03121cdc,transparent 80%),linear-gradient(0deg,#0d0d0d,transparent 32%),url(${sky})`}}>
         <div className="pod-stage"><img className="pod-moon" src={logo} width="1024" height="1024" alt="Win The Night Moon Logo"/>
           <div className="pod-copy"><span className="pod-eyebrow">One Connection. One Story.</span><h1 id="pod-title" className="font-bebas">WIN THE NIGHT <span>PODCAST</span></h1><p>Real conversations about mental health, connection, and honest human experience.</p>
-            <div className="pod-platforms">{platforms.map(platform=><a href={platform.href} key={platform.name} target="_blank" rel="noopener noreferrer" className="pod-platform"><PlatformIcon name={platform.css}/><span><small>Listen on</small><b>{platform.name}</b></span><ArrowUpRight size={15}/></a>)}</div>
+            <div className="pod-platforms">{platforms.map(platform=><a href={platform.href} key={platform.name} target="_blank" rel="noopener noreferrer" aria-label={`Listen on ${platform.name}`} title={platform.name} className="pod-platform"><PlatformIcon name={platform.css}/><span><small>Listen on</small><b className="pod-platform-full">{platform.name}</b><b className="pod-platform-short" aria-hidden="true">{platform.short}</b></span><ArrowUpRight size={15}/></a>)}</div>
             <a className="pod-rss" href={RSS}><Rss size={14}/> RSS feed · Follow in any podcast app <ArrowUpRight size={12}/></a>
           </div>
         </div>
