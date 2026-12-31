@@ -18,12 +18,14 @@ function mockHandler(provider, overrides = {}) {
 }
 const invoke = async (handler, request) => handler(request, {}, () => {});
 
-test('NightAI is mounted with the existing Win The Night logo and no legacy widget branding', async () => {
+test('NightAI is mounted with its approved Eclipse logo and no legacy widget branding', async () => {
   const widget = await readFile(new URL('../src/components/ArcMiniChat.tsx', import.meta.url), 'utf8');
   const app = await readFile(new URL('../src/App.tsx', import.meta.url), 'utf8');
   assert.match(app, /<ArcMiniChat\s*\/>/);
-  assert.ok(widget.includes("import wtnLogo from '@/assets/win-the-night-logo.png'"));
-  assert.equal(widget.split('src={wtnLogo}').length - 1, 3);
+  assert.ok(widget.includes("const nightAILogo = '/nightai-eclipse.svg'"));
+  const icon = await readFile(new URL('../public/nightai-eclipse.svg', import.meta.url), 'utf8');
+  assert.match(icon, /viewBox="0 0 64 64"/);
+  assert.equal(widget.split('src={nightAILogo}').length - 1, 3);
   assert.ok(widget.includes('aria-label="Chat with NightAI"'));
   assert.ok(widget.includes('<strong>NightAI</strong>'));
   assert.doesNotMatch(widget, /Chat with Arc|ArcAI|arc-logo-current/);

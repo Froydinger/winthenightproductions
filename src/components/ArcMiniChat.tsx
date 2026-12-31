@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { Link, useLocation } from 'react-router-dom';
 import InquiryForm from '@/components/InquiryForm';
 import { guestBookingIntent, inquiryIntent, type InquiryKind } from '@/lib/inquiry';
-import wtnLogo from '@/assets/win-the-night-logo.png';
+const nightAILogo = '/nightai-eclipse.svg';
 import '../styles/arc-chat.css';
 
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -130,7 +130,7 @@ const ArcMiniChat = () => {
 
   return <div id="jake-arc">
     <button ref={launchRef} className="arc-launch" aria-label="Chat with NightAI" aria-expanded={isOpen} aria-controls="arc-panel" onClick={() => isOpen ? close() : setIsOpen(true)}>
-      <img src={wtnLogo} alt="" width="30" height="30" />
+      <img src={nightAILogo} alt="" width="52" height="52" />
     </button>
     {isOpen && <section id="arc-panel" className={`arc-panel${isFullscreen ? ' full' : ''}`} role="region" aria-label="NightAI, Win The Night site assistant" onKeyDown={(event) => {
       if (event.key === 'Escape') { event.stopPropagation(); close(); }
@@ -142,7 +142,7 @@ const ArcMiniChat = () => {
       }
     }}>
       <header className="arc-head">
-        <img src={wtnLogo} alt="Win The Night logo" width="34" height="34" />
+        <img src={nightAILogo} alt="NightAI logo" width="34" height="34" />
         <div ref={panelTitle} tabIndex={-1}><strong>NightAI</strong><small>Ask about Win The Night</small></div>
         <button aria-label={isFullscreen ? 'Shrink chat' : 'Expand chat'} onClick={() => setIsFullscreen(!isFullscreen)}>{isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
         <button aria-label="Close chat" onClick={close}><X size={18} /></button>
@@ -154,7 +154,7 @@ const ArcMiniChat = () => {
       </div> : <>
       <div ref={logRef} className="arc-log" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={isLoading}>
         {messages.length === 0 && <div className="arc-welcome">
-          <img src={wtnLogo} alt="" width="40" height="40" />
+          <img src={nightAILogo} alt="" width="40" height="40" />
           <h2>Hey! I’m NightAI.</h2>
           <p>Find a conversation, learn about the show, or explore ways to get involved with Win The Night.</p>
         <section className="arc-quick-starts" aria-labelledby="nightai-quick-heading">
