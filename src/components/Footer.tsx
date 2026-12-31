@@ -78,6 +78,16 @@ const Footer = () => {
               </a>
             </li>
             <li>
+              <a href="/press" className="text-xs font-semibold uppercase tracking-wider text-[#555] hover:text-white transition-colors duration-200">
+                Press
+              </a>
+            </li>
+            <li>
+              <a href="/sponsor" className="text-xs font-semibold uppercase tracking-wider text-[#555] hover:text-white transition-colors duration-200">
+                Sponsor
+              </a>
+            </li>
+            <li>
               <a href="/legal" className="text-xs font-semibold uppercase tracking-wider text-[#555] hover:text-white transition-colors duration-200">
                 Legal
               </a>
