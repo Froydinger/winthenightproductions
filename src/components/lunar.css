@@ -101,3 +101,8 @@
    Restrict this to the two lunar hero sections; all body text stays selectable. */
 .wtn-editorial-hero,.wtn-editorial-hero *,.pod-hero,.pod-hero *{-webkit-user-select:none;user-select:none}
 .wtn-editorial-hero img,.pod-hero img,.wtn-3d-wrap canvas{-webkit-user-drag:none;user-drag:none}
+
+/* Pointer grabs must not paint a browser focus rectangle; keyboard focus still has a visible cue. */
+.wtn-lunar-canvas,.wtn-3d-wrap{-webkit-tap-highlight-color:transparent}
+.wtn-3d-wrap:focus:not(:focus-visible),.wtn-3d-wrap[data-lunar-pointer-focus]:focus{outline:none!important;box-shadow:none!important}
+.wtn-3d-wrap:focus-visible:not([data-lunar-pointer-focus]){outline:2px solid #85cfe6;outline-offset:5px}

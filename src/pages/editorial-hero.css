@@ -49,3 +49,13 @@
 .wtn-hero-social-top a{display:grid;place-items:center;width:43px;height:43px;border:1px solid #537180;border-radius:7px;background:#04192568;color:#b8d4df;transition:background .2s,border-color .2s,color .2s}
 .wtn-hero-social-top a:hover{background:#0b3143;color:#00d9ff;border-color:#00d9ff}
 @media(max-width:760px){.wtn-hero-social-top{display:flex;top:12px;left:5%;gap:5px}.wtn-hero-social-top a{width:33px;height:33px;border-radius:6px}.wtn-hero-social-top a svg{width:15px;height:15px}}
+
+/* Lower the desktop hero content together, leaving the top shortcuts and scroll cue anchored. */
+@media (min-width:761px) and (hover:hover) and (pointer:fine){
+  .wtn-hero-stage{--wtn-desktop-content-drop:clamp(0px,calc(28svh - 186px),82px)}
+  .wtn-hero-copy{top:var(--wtn-desktop-content-drop)}
+  .wtn-hero-moon{margin-top:var(--wtn-desktop-content-drop)}
+}
+@media (min-width:761px) and (max-width:1050px) and (hover:hover) and (pointer:fine){
+  .wtn-hero-stage{--wtn-desktop-content-drop:clamp(0px,calc(12svh - 86px),30px)}
+}

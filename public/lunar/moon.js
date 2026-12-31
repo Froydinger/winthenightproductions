@@ -169,6 +169,7 @@ function stage(wrapper) {
   on('dragstart',e=>e.preventDefault());
   on('pointerdown',e=>{
     if((e.pointerType==='mouse'&&e.button!==0)||held||e.isPrimary===false)return;
+    wrapper.setAttribute('data-lunar-pointer-focus','');
     if(e.pointerType!=='touch'){
       if(e.cancelable)e.preventDefault();
       wrapper.focus({preventScroll:true});
@@ -206,7 +207,9 @@ function stage(wrapper) {
   window.addEventListener('blur',e=>release(e,true),{signal:listeners.signal});
   document.addEventListener('visibilitychange',e=>{if(document.hidden)release(e,true)},{signal:listeners.signal});
   on('click',e=>{if(suppressClick){suppressClick=false;return}if(!motion&&!dragged)startMotion('spin');});
+  on('blur',()=>wrapper.removeAttribute('data-lunar-pointer-focus'));
   on('keydown',e=>{
+    wrapper.removeAttribute('data-lunar-pointer-focus');
     if(e.key==='Home'){e.preventDefault();reset();return}
     if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat&&!motion)startMotion('spin');return}
     const keys={ArrowLeft:[-28,0],ArrowRight:[28,0],ArrowUp:[0,-20],ArrowDown:[0,20]};

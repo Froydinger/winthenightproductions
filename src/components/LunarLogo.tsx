@@ -11,7 +11,7 @@ export default function LunarLogo(){
     const onError=()=>{clearTimeout(failsafe);if(!disposed)setStatus("error")};
     const failsafe=window.setTimeout(()=>{if(disposed)return;if(!el.querySelector(".wtn-webgl-error-fallback")){const image=document.createElement("img");image.src="/lunar/relight-brand.png";image.alt="Win The Night lunar logo";image.className="wtn-webgl-error-fallback";el.append(image)}onError()},20000);
     el.addEventListener("wtn-lunar-ready",onReady);el.addEventListener("wtn-lunar-error",onError);
-    import(/* @vite-ignore */ String("/lunar/moon.js?v=hero-selection1")).then(({mount})=>{
+    import(/* @vite-ignore */ String("/lunar/moon.js?v=pointer-focus2")).then(({mount})=>{
       if(!disposed)cleanup=mount(el);
     }).catch(()=>{
       if(disposed)return;
