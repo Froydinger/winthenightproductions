@@ -48,4 +48,4 @@
 .wtn-hero-social-top{position:absolute;top:22px;left:3%;z-index:4;display:flex;gap:8px}
 .wtn-hero-social-top a{display:grid;place-items:center;width:43px;height:43px;border:1px solid #537180;border-radius:7px;background:#04192568;color:#b8d4df;transition:background .2s,border-color .2s,color .2s}
 .wtn-hero-social-top a:hover{background:#0b3143;color:#00d9ff;border-color:#00d9ff}
-@media(max-width:760px){.wtn-hero-social-top{display:none}}
+@media(max-width:760px){.wtn-hero-social-top{display:flex;top:12px;left:5%;gap:5px}.wtn-hero-social-top a{width:33px;height:33px;border-radius:6px}.wtn-hero-social-top a svg{width:15px;height:15px}}
