@@ -65,3 +65,7 @@
 
 /* During the 850ms reveal only, clip the real renderer at the hero's own neon-divider boundary. */
 .wtn-3d-wrap canvas.wtn-hero-viewport{position:absolute;inset:auto;left:var(--lunar-view-x);top:var(--lunar-view-y);width:var(--lunar-view-w)!important;height:var(--lunar-view-h)!important;pointer-events:none;max-width:none;max-height:none}
+
+/* Strong depth parallax, proportion-preserving cover and intentional overscan. */
+.wtn-editorial-hero .wtn-hero-sky{inset:-56% -6% -14%!important;background-size:cover!important;transform:translate3d(var(--wtn-space-x,0px),var(--wtn-space-y,0px),0)!important;will-change:transform}
+@media(prefers-reduced-motion:reduce){.wtn-editorial-hero .wtn-hero-sky{inset:-20% -5% -15%!important;transform:none!important;will-change:auto}}
