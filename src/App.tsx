@@ -15,7 +15,6 @@ const BeOurGuest = lazy(() => import("./pages/BeOurGuest"));
 const Support = lazy(() => import("./pages/Support"));
 const CrisisResources = lazy(() => import("./pages/CrisisResources"));
 const Watch = lazy(() => import("./pages/Watch"));
-const Listen = lazy(() => import("./pages/Listen"));
 const Podcast = lazy(() => import("./pages/Podcast"));
 const ChapterPage = lazy(() => import("./pages/ChapterPage"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -64,7 +63,7 @@ const App = () => (
               <Route path="/crisis" element={<Navigate to="/crisis-resources" replace />} />
               <Route path="/watch" element={<Watch />} />
               <Route path="/watch/:chapterId" element={<ChapterPage />} />
-              <Route path="/listen" element={<Listen />} />
+              <Route path="/listen" element={<Navigate to="/podcast" replace />} />
               <Route path="/podcast" element={<Podcast />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/about" element={<About />} />

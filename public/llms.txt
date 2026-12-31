@@ -49,7 +49,7 @@ Brands and organizations looking to sponsor an independent podcast about real li
 
 - [Home](https://winthenight.org/): Overview of the Win The Night community and latest content.
 - [Watch](https://winthenight.org/watch): Long-form video episodes organized by chapters.
-- [Listen](https://winthenight.org/listen): Podcast episodes and audio player.
+- [Listen](https://winthenight.org/podcast): Podcast episodes and audio player.
 - [Blog](https://winthenight.org/blog): Written essays and reflections.
 - [About](https://winthenight.org/about): Mission, pillars, and founder bio.
 - [Updates](https://winthenight.org/updates): Find Win The Night’s social channels and newsletter.
